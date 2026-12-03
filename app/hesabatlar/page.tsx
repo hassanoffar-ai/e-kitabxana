@@ -13,7 +13,9 @@ import {
   AlertTriangle,
   Layers,
   ShieldAlert,
+  Download,
 } from "lucide-react";
+import { downloadReportCsv } from "@/services/reports-service";
 import {
   Loan,
   Reader,
@@ -644,32 +646,42 @@ export default function HesabatlarPage() {
       />
 
       {/* 1. Header (Screen Only) */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-slate-200 print:hidden">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-4 border-b border-[#E9E1F1] print:hidden">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
-              Hesabatlar və Statistika
-            </h1>
-          </div>
-          <p className="text-sm text-slate-500 mt-1">
+          <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#7651B5] block mb-1">
+            E-KİTABXANA • Analitika və Çıxarışlar
+          </span>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#21172D]">
+            Hesabatlar və Statistika
+          </h1>
+          <p className="text-xs sm:text-sm text-[#756B82] mt-1">
             Lənkəran Dövlət Peşə Təhsil Mərkəzi — kitab fondu və canlı dövriyyə göstəriciləri
           </p>
         </div>
 
-        {/* Action Buttons: Export Word (.doc) & Print / Save PDF */}
-        <div className="flex items-center gap-2.5">
+        {/* Action Buttons: Export CSV/Excel, Export Word (.doc) & Print / Save PDF */}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            onClick={() => downloadReportCsv(filterStart, filterEnd)}
+            className="inline-flex items-center gap-2 px-3.5 py-2.5 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition-colors cursor-pointer"
+            title="Excel / CSV formatında dövriyyə hesabatını yüklə"
+          >
+            <Download className="w-4 h-4 text-emerald-700" />
+            <span>Excel / CSV (.csv)</span>
+          </button>
+
           <button
             onClick={handleExportWord}
-            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-blue-50 border border-blue-200 hover:bg-blue-100 text-blue-800 text-xs font-bold shadow-2xs transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2.5 bg-[#F7F4FC] border border-[#D8C9EF] hover:bg-[#D8C9EF]/40 text-[#59358C] text-xs font-bold transition-colors cursor-pointer"
             title="Microsoft Word sənədi (.doc) kimi rəsmi hesabatı yüklə"
           >
-            <FileText className="w-4 h-4 text-blue-700" />
+            <FileText className="w-4 h-4 text-[#59358C]" />
             <span>Word kimi saxla (.doc)</span>
           </button>
 
           <button
             onClick={handlePrint}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-black hover:bg-slate-900 active:bg-slate-800 text-white text-xs font-bold shadow-sm transition-all cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#24123F] hover:bg-[#38205C] text-[#FFFFFF] text-xs font-bold transition-colors cursor-pointer"
             title="A4 formatında rəsmi sənədi çap et və ya PDF kimi yadda saxla"
           >
             <Printer className="w-4 h-4" />
@@ -679,10 +691,10 @@ export default function HesabatlarPage() {
       </div>
 
       {/* 2. Filtrlər Paneli (Screen Only) */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs space-y-3 print:hidden">
+      <div className="bg-[#FFFFFF] border border-[#E9E1F1] p-4 space-y-3 print:hidden">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <span className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-            <Calendar className="w-4 h-4 text-indigo-600" />
+          <span className="text-xs font-bold text-[#21172D] flex items-center gap-1.5">
+            <Calendar className="w-4 h-4 text-[#59358C]" />
             Hesabat Dövrü:
           </span>
 
@@ -690,60 +702,60 @@ export default function HesabatlarPage() {
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
             <button
               onClick={() => setPeriod("academic")}
-              className={`px-3 py-1.5 rounded-xl font-semibold transition-all ${
+              className={`px-3 py-1.5 font-bold border transition-colors ${
                 period === "academic"
-                  ? "bg-slate-900 text-white shadow-2xs"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  ? "bg-[#24123F] text-[#FFFFFF] border-[#24123F]"
+                  : "bg-[#F7F4FC] text-[#756B82] border-[#E9E1F1] hover:text-[#21172D]"
               }`}
             >
               Akademik İl (01.09-dan)
             </button>
             <button
               onClick={() => setPeriod("month")}
-              className={`px-3 py-1.5 rounded-xl font-semibold transition-all ${
+              className={`px-3 py-1.5 font-bold border transition-colors ${
                 period === "month"
-                  ? "bg-slate-900 text-white shadow-2xs"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  ? "bg-[#24123F] text-[#FFFFFF] border-[#24123F]"
+                  : "bg-[#F7F4FC] text-[#756B82] border-[#E9E1F1] hover:text-[#21172D]"
               }`}
             >
               Cari Ay
             </button>
             <button
               onClick={() => setPeriod("week")}
-              className={`px-3 py-1.5 rounded-xl font-semibold transition-all ${
+              className={`px-3 py-1.5 font-bold border transition-colors ${
                 period === "week"
-                  ? "bg-slate-900 text-white shadow-2xs"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  ? "bg-[#24123F] text-[#FFFFFF] border-[#24123F]"
+                  : "bg-[#F7F4FC] text-[#756B82] border-[#E9E1F1] hover:text-[#21172D]"
               }`}
             >
               Son 7 gün
             </button>
             <button
               onClick={() => setPeriod("today")}
-              className={`px-3 py-1.5 rounded-xl font-semibold transition-all ${
+              className={`px-3 py-1.5 font-bold border transition-colors ${
                 period === "today"
-                  ? "bg-slate-900 text-white shadow-2xs"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  ? "bg-[#24123F] text-[#FFFFFF] border-[#24123F]"
+                  : "bg-[#F7F4FC] text-[#756B82] border-[#E9E1F1] hover:text-[#21172D]"
               }`}
             >
               Bu gün
             </button>
             <button
               onClick={() => setPeriod("all")}
-              className={`px-3 py-1.5 rounded-xl font-semibold transition-all ${
+              className={`px-3 py-1.5 font-bold border transition-colors ${
                 period === "all"
-                  ? "bg-slate-900 text-white shadow-2xs"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  ? "bg-[#24123F] text-[#FFFFFF] border-[#24123F]"
+                  : "bg-[#F7F4FC] text-[#756B82] border-[#E9E1F1] hover:text-[#21172D]"
               }`}
             >
               Bütün dövr
             </button>
             <button
               onClick={() => setPeriod("custom")}
-              className={`px-3 py-1.5 rounded-xl font-semibold transition-all ${
+              className={`px-3 py-1.5 font-bold border transition-colors ${
                 period === "custom"
-                  ? "bg-slate-900 text-white shadow-2xs"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                  ? "bg-[#24123F] text-[#FFFFFF] border-[#24123F]"
+                  : "bg-[#F7F4FC] text-[#756B82] border-[#E9E1F1] hover:text-[#21172D]"
               }`}
             >
               Fərdi aralıq
@@ -753,26 +765,26 @@ export default function HesabatlarPage() {
 
         {/* Custom Date Pickers */}
         {period === "custom" && (
-          <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-100 text-xs">
+          <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-[#E9E1F1] text-xs">
             <div className="flex items-center gap-2">
-              <span className="text-slate-500 font-medium">Başlanğıc:</span>
+              <span className="text-[#756B82] font-medium">Başlanğıc:</span>
               <input
                 type="date"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
-                className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-800 text-xs font-mono focus:outline-none focus:border-indigo-600"
+                className="px-2.5 py-1.5 border border-[#E9E1F1] text-[#21172D] text-xs font-mono focus:outline-none focus:border-[#7651B5]"
               />
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-slate-500 font-medium">Son:</span>
+              <span className="text-[#756B82] font-medium">Son:</span>
               <input
                 type="date"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-800 text-xs font-mono focus:outline-none focus:border-indigo-600"
+                className="px-2.5 py-1.5 border border-[#E9E1F1] text-[#21172D] text-xs font-mono focus:outline-none focus:border-[#7651B5]"
               />
             </div>
-            <span className="text-[11px] text-slate-400">
+            <span className="text-[11px] text-[#756B82]">
               Seçilmiş aralıq: {formatDateAz(filterStart)} — {formatDateAz(filterEnd)}
             </span>
           </div>
@@ -784,116 +796,115 @@ export default function HesabatlarPage() {
       {/* ========================================================================= */}
       <div className="space-y-6 print:hidden">
         {/* Real-time Summary Stat Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
-          <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col justify-between">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-px bg-[#E9E1F1] border border-[#E9E1F1]">
+          <div className="bg-[#FFFFFF] p-4 flex flex-col justify-between">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500">Kitab Fondu</span>
-              <div className="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+              <span className="text-xs font-bold text-[#756B82]">Kitab Fondu</span>
+              <div className="w-7 h-7 bg-[#F7F4FC] border border-[#D8C9EF] text-[#59358C] flex items-center justify-center">
                 <BookOpen className="w-4 h-4" />
               </div>
             </div>
             <div className="mt-3">
-              <span className="text-2xl font-black text-slate-900">{summaryStats.totalCopies}</span>
-              <p className="text-[10px] text-slate-400 mt-0.5">Cəmi nüsxə sayı</p>
+              <span className="font-display text-2xl font-bold text-[#21172D]">{summaryStats.totalCopies}</span>
+              <p className="text-[10px] text-[#756B82] mt-0.5">Cəmi nüsxə sayı</p>
             </div>
           </div>
 
-          <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col justify-between">
+          <div className="bg-[#FFFFFF] p-4 flex flex-col justify-between">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500">Fondda (Rəfdə)</span>
-              <div className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <span className="text-xs font-bold text-[#756B82]">Fondda (Rəfdə)</span>
+              <div className="w-7 h-7 bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center">
                 <CheckCircle2 className="w-4 h-4" />
               </div>
             </div>
             <div className="mt-3">
-              <span className="text-2xl font-black text-emerald-700">{summaryStats.inLibrary}</span>
-              <p className="text-[10px] text-slate-400 mt-0.5">Mövcud olanlar</p>
+              <span className="font-display text-2xl font-bold text-emerald-700">{summaryStats.inLibrary}</span>
+              <p className="text-[10px] text-[#756B82] mt-0.5">Mövcud olanlar</p>
             </div>
           </div>
 
-          <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col justify-between">
+          <div className="bg-[#FFFFFF] p-4 flex flex-col justify-between">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500">Oxucuda</span>
-              <div className="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+              <span className="text-xs font-bold text-[#756B82]">Oxucuda</span>
+              <div className="w-7 h-7 bg-[#F7F4FC] border border-[#D8C9EF] text-[#7651B5] flex items-center justify-center">
                 <Clock className="w-4 h-4" />
               </div>
             </div>
             <div className="mt-3">
-              <span className="text-2xl font-black text-blue-700">{summaryStats.inUse}</span>
-              <p className="text-[10px] text-slate-400 mt-0.5">Aktiv istiqrazda</p>
+              <span className="font-display text-2xl font-bold text-[#59358C]">{summaryStats.inUse}</span>
+              <p className="text-[10px] text-[#756B82] mt-0.5">Aktiv istiqrazda</p>
             </div>
           </div>
 
-          <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col justify-between">
+          <div className="bg-[#FFFFFF] p-4 flex flex-col justify-between">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500">Gecikən</span>
-              <div className="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+              <span className="text-xs font-bold text-[#756B82]">Gecikən</span>
+              <div className="w-7 h-7 bg-rose-50 border border-rose-200 text-rose-700 flex items-center justify-center">
                 <AlertTriangle className="w-4 h-4" />
               </div>
             </div>
             <div className="mt-3">
-              <span className="text-2xl font-black text-rose-700">{summaryStats.overdue}</span>
-              <p className="text-[10px] text-slate-400 mt-0.5">Vaxtı keçmiş</p>
+              <span className="font-display text-2xl font-bold text-rose-700">{summaryStats.overdue}</span>
+              <p className="text-[10px] text-[#756B82] mt-0.5">Vaxtı keçmiş</p>
             </div>
           </div>
 
-          <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col justify-between">
+          <div className="bg-[#FFFFFF] p-4 flex flex-col justify-between">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500">Elektron Resurs</span>
-              <div className="w-7 h-7 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center">
+              <span className="text-xs font-bold text-[#756B82]">Elektron Resurs</span>
+              <div className="w-7 h-7 bg-[#F7F4FC] border border-[#D8C9EF] text-[#59358C] flex items-center justify-center">
                 <Layers className="w-4 h-4" />
               </div>
             </div>
             <div className="mt-3">
-              <span className="text-2xl font-black text-purple-700">{summaryStats.eResources}</span>
-              <p className="text-[10px] text-slate-400 mt-0.5">PDF / e-kitablar</p>
+              <span className="font-display text-2xl font-bold text-[#59358C]">{summaryStats.eResources}</span>
+              <p className="text-[10px] text-[#756B82] mt-0.5">PDF / e-kitablar</p>
             </div>
           </div>
 
-          <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col justify-between">
+          <div className="bg-[#FFFFFF] p-4 flex flex-col justify-between">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-500">Aktiv Oxucu</span>
-              <div className="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+              <span className="text-xs font-bold text-[#756B82]">Aktiv Oxucu</span>
+              <div className="w-7 h-7 bg-[#F7F4FC] border border-[#D8C9EF] text-[#24123F] flex items-center justify-center">
                 <Users className="w-4 h-4" />
               </div>
             </div>
             <div className="mt-3">
-              <span className="text-2xl font-black text-slate-900">{summaryStats.activeReaders}</span>
-              <p className="text-[10px] text-slate-400 mt-0.5">Təsdiqlənmiş oxucular</p>
+              <span className="font-display text-2xl font-bold text-[#21172D]">{summaryStats.activeReaders}</span>
+              <p className="text-[10px] text-[#756B82] mt-0.5">Təsdiqlənmiş oxucular</p>
             </div>
           </div>
         </div>
 
         {/* Interactive Books Table */}
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+        <div className="bg-[#FFFFFF] border border-[#E9E1F1] p-5 sm:p-6 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E9E1F1]">
             <div>
-              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-indigo-600" />
+              <h2 className="font-display text-base font-bold text-[#21172D] flex items-center gap-2">
+                <BookOpen className="w-4 h-4 text-[#59358C]" />
                 Əsas Kitab Fondu və Dövriyyə Cədvəli
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-[#756B82] mt-0.5">
                 Bazada qeydiyyatda olan bütün nəşrlər, nüsxə sayları və real dövriyyə göstəriciləri
               </p>
             </div>
 
-            {/* Search & Category Filter */}
             <div className="flex flex-wrap items-center gap-2.5">
               <div className="relative">
-                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#756B82]" />
                 <input
                   type="text"
                   value={bookSearchQuery}
                   onChange={(e) => setBookSearchQuery(e.target.value)}
                   placeholder="Kitab, müəllif və ya inventar axtar..."
-                  className="pl-8 pr-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:outline-none focus:border-indigo-600 w-56 sm:w-64"
+                  className="pl-8 pr-3 py-1.5 text-xs border border-[#E9E1F1] bg-[#F7F4FC] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#7651B5] w-56 sm:w-64"
                 />
               </div>
 
               <select
                 value={selectedBookCategory}
                 onChange={(e) => setSelectedBookCategory(e.target.value)}
-                className="px-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-slate-50/60 focus:bg-white focus:outline-none focus:border-indigo-600 text-slate-700"
+                className="px-3 py-1.5 text-xs border border-[#E9E1F1] bg-[#F7F4FC] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#7651B5] text-[#21172D]"
               >
                 <option value="all">Bütün Bölmələr</option>
                 {categoriesList.map((c) => (
@@ -904,14 +915,14 @@ export default function HesabatlarPage() {
           </div>
 
           {filteredBooksReport.length === 0 ? (
-            <div className="py-10 text-center text-slate-400 text-xs">
+            <div className="py-10 text-center text-[#756B82] text-xs">
               Axtarışa uyğun kitab tapılmadı.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                  <tr className="bg-[#F7F4FC] border-b border-[#E9E1F1] text-[10px] font-bold text-[#756B82] uppercase tracking-wider">
                     <th className="py-2.5 px-3">№ / İnventar</th>
                     <th className="py-2.5 px-3">Nəşrin Adı & Müəllif</th>
                     <th className="py-2.5 px-3">İxtisas / Bölmə</th>
@@ -925,53 +936,53 @@ export default function HesabatlarPage() {
                     <th className="py-2.5 px-3 text-right">Ümumi Verilmə</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#E9E1F1]">
                   {filteredBooksReport.map((b) => (
-                    <tr key={b.id} className="hover:bg-slate-50/60 transition-colors">
-                      <td className="py-2.5 px-3 font-mono font-bold text-indigo-700 whitespace-nowrap">
+                    <tr key={b.id} className="hover:bg-[#F7F4FC]/60 transition-colors">
+                      <td className="py-2.5 px-3 font-mono font-bold text-[#59358C] whitespace-nowrap">
                         {b.inventoryNumber}
                       </td>
                       <td className="py-2.5 px-3">
-                        <div className="font-bold text-slate-900">{b.title}</div>
-                        <div className="text-[11px] text-slate-500">{b.author}</div>
+                        <div className="font-bold text-[#21172D]">{b.title}</div>
+                        <div className="text-[11px] text-[#756B82]">{b.author}</div>
                       </td>
                       <td className="py-2.5 px-3">
-                        <span className="inline-block px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[11px] font-medium">
+                        <span className="inline-block px-2 py-0.5 bg-[#F7F4FC] text-[#59358C] border border-[#E9E1F1] text-[11px] font-medium">
                           {b.category}
                         </span>
                       </td>
-                      <td className="py-2.5 px-3 text-slate-600 whitespace-nowrap">
+                      <td className="py-2.5 px-3 text-[#756B82] whitespace-nowrap">
                         {b.language} {b.year !== "—" ? `• ${b.year}` : ""}
                       </td>
-                      <td className="py-2.5 px-3 text-slate-600 text-[11px]">
+                      <td className="py-2.5 px-3 text-[#756B82] text-[11px]">
                         {b.shelf}
                       </td>
-                      <td className="py-2.5 px-3 text-center font-bold text-slate-900">{b.total}</td>
-                      <td className="py-2.5 px-3 text-center font-bold text-emerald-600">{b.inLibrary}</td>
-                      <td className="py-2.5 px-3 text-center font-bold text-blue-600">{b.inUse}</td>
+                      <td className="py-2.5 px-3 text-center font-bold text-[#21172D]">{b.total}</td>
+                      <td className="py-2.5 px-3 text-center font-bold text-emerald-700">{b.inLibrary}</td>
+                      <td className="py-2.5 px-3 text-center font-bold text-[#59358C]">{b.inUse}</td>
                       <td className="py-2.5 px-3 text-center">
                         {b.overdue > 0 ? (
-                          <span className="text-rose-600 font-extrabold">{b.overdue}</span>
+                          <span className="text-rose-700 font-extrabold">{b.overdue}</span>
                         ) : (
                           "0"
                         )}
                       </td>
                       <td className="py-2.5 px-3 text-center">
                         <span
-                          className={`inline-block px-2 py-0.5 rounded text-[10px] font-bold ${
+                          className={`inline-block px-2 py-0.5 text-[10px] font-bold ${
                             (b.condition as string) === "Yaxşı" || (b.condition as string) === "Əla"
                               ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                               : (b.condition as string) === "Təmirə ehtiyac var" || (b.condition as string) === "Köhnəlmiş"
-                              ? "bg-amber-50 text-amber-700 border border-amber-200"
+                              ? "bg-amber-50 text-amber-800 border border-amber-200"
                               : (b.condition as string) === "Yararsız"
                               ? "bg-rose-50 text-rose-700 border border-rose-200"
-                              : "bg-blue-50 text-blue-700 border border-blue-200"
+                              : "bg-[#F7F4FC] text-[#59358C] border border-[#D8C9EF]"
                           }`}
                         >
                           {b.condition}
                         </span>
                       </td>
-                      <td className="py-2.5 px-3 text-right font-mono font-bold text-slate-900">
+                      <td className="py-2.5 px-3 text-right font-mono font-bold text-[#21172D]">
                         {b.totalIssued} dəfə
                       </td>
                     </tr>
@@ -983,23 +994,23 @@ export default function HesabatlarPage() {
         </div>
 
         {/* Delinquent Readers Table */}
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+        <div className="bg-[#FFFFFF] border border-[#E9E1F1] p-5 sm:p-6 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E9E1F1]">
             <div>
-              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <ShieldAlert className="w-4 h-4 text-rose-600" />
+              <h2 className="font-display text-base font-bold text-[#21172D] flex items-center gap-2">
+                <ShieldAlert className="w-4 h-4 text-rose-700" />
                 Borclu və Gecikdirən Oxucular
               </h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-[#756B82] mt-0.5">
                 Hazırda kitabxana fondundan kitab götürmüş və ya qaytarılma müddəti ötmüş oxucuların canlı siyahısı
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
+              <span className="px-2.5 py-0.5 text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
                 {delinquentLoans.length} aktiv borc
               </span>
               {summaryStats.overdue > 0 && (
-                <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                <span className="px-2.5 py-0.5 text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
                   {summaryStats.overdue} gecikir
                 </span>
               )}
@@ -1007,18 +1018,16 @@ export default function HesabatlarPage() {
           </div>
 
           {delinquentLoans.length === 0 ? (
-            <div className="p-8 text-center text-slate-400 text-xs flex flex-col items-center justify-center bg-slate-50/50 rounded-xl border border-dashed border-slate-200">
-              <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-2">
-                <CheckCircle2 className="w-5 h-5" />
-              </div>
-              <p className="font-semibold text-slate-700">Hazırda aktiv borclu və ya gecikdirən oxucu qeydə alınmayıb!</p>
-              <p className="text-[11px] text-slate-400 mt-0.5">Bütün nüsxələr vaxtında təhvil verilib və ya fonddadır.</p>
+            <div className="p-8 text-center text-[#756B82] text-xs flex flex-col items-center justify-center bg-[#F7F4FC] border border-dashed border-[#D8C9EF]">
+              <CheckCircle2 className="w-6 h-6 text-emerald-700 mb-2" />
+              <p className="font-bold text-[#21172D]">Hazırda aktiv borclu və ya gecikdirən oxucu qeydə alınmayıb</p>
+              <p className="text-[11px] text-[#756B82] mt-0.5">Bütün nüsxələr vaxtında təhvil verilib və ya fonddadır.</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                  <tr className="bg-[#F7F4FC] border-b border-[#E9E1F1] text-[10px] font-bold text-[#756B82] uppercase tracking-wider">
                     <th className="py-2.5 px-3">Bilet №</th>
                     <th className="py-2.5 px-3">Oxucu Adı Soyadı</th>
                     <th className="py-2.5 px-3">Statusu / Qrupu / Vəzifəsi</th>
@@ -1028,46 +1037,46 @@ export default function HesabatlarPage() {
                     <th className="py-2.5 px-3 text-right">Gecikmə Vəziyyəti</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#E9E1F1]">
                   {delinquentLoans.map((item) => (
                     <tr
                       key={item.id}
                       className={`transition-colors ${
-                        item.isOverdue ? "hover:bg-rose-50/30 bg-rose-50/10" : "hover:bg-slate-50/60"
+                        item.isOverdue ? "hover:bg-rose-50/40 bg-rose-50/15" : "hover:bg-[#F7F4FC]/60"
                       }`}
                     >
-                      <td className="py-2.5 px-3 font-mono font-bold text-indigo-700 whitespace-nowrap">
+                      <td className="py-2.5 px-3 font-mono font-bold text-[#59358C] whitespace-nowrap">
                         {item.ticketNumber}
                       </td>
-                      <td className="py-2.5 px-3 font-bold text-slate-900 whitespace-nowrap">
+                      <td className="py-2.5 px-3 font-bold text-[#21172D] whitespace-nowrap">
                         {item.readerName}
                       </td>
-                      <td className="py-2.5 px-3 text-slate-600">
+                      <td className="py-2.5 px-3 text-[#756B82]">
                         {item.statusInfo}
                       </td>
                       <td className="py-2.5 px-3">
-                        <div className="font-medium text-slate-900 leading-snug">{item.bookTitle}</div>
-                        <span className="font-mono text-[10px] text-indigo-600 font-bold">
+                        <div className="font-semibold text-[#21172D] leading-snug">{item.bookTitle}</div>
+                        <span className="font-mono text-[10px] text-[#59358C] font-bold">
                           {item.inventoryNumber}
                         </span>
                       </td>
-                      <td className="py-2.5 px-3 font-mono text-slate-600 whitespace-nowrap">
+                      <td className="py-2.5 px-3 font-mono text-[#756B82] whitespace-nowrap">
                         {formatDateAz(item.issueDate)}
                       </td>
                       <td className="py-2.5 px-3 font-mono whitespace-nowrap">
-                        <span className={item.isOverdue ? "text-rose-600 font-bold" : "text-slate-800"}>
+                        <span className={item.isOverdue ? "text-rose-700 font-bold" : "text-[#21172D]"}>
                           {formatDateAz(item.dueDate)}
                         </span>
                       </td>
                       <td className="py-2.5 px-3 text-right whitespace-nowrap">
                         {item.isOverdue ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                            <AlertTriangle className="w-3 h-3 text-rose-600" />
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                            <AlertTriangle className="w-3 h-3" />
                             <span>{item.delayStatus}</span>
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-100 text-slate-600">
-                            <Clock className="w-3 h-3 text-slate-400" />
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 text-[10px] font-medium bg-[#F7F4FC] text-[#756B82] border border-[#E9E1F1]">
+                            <Clock className="w-3 h-3" />
                             <span>- (İstifadədə)</span>
                           </span>
                         )}
@@ -1082,37 +1091,37 @@ export default function HesabatlarPage() {
 
         {/* Rankings */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-xs space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <Users className="w-4 h-4 text-indigo-600" />
+          <div className="bg-[#FFFFFF] border border-[#E9E1F1] p-5 sm:p-6 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E9E1F1]">
+              <h2 className="font-display text-base font-bold text-[#21172D] flex items-center gap-2">
+                <Users className="w-4 h-4 text-[#59358C]" />
                 Ən Fəal Oxucular
               </h2>
-              <span className="text-xs text-slate-400 font-medium">Top 5 Oxucu</span>
+              <span className="text-xs text-[#756B82] font-medium">Top 5 Oxucu</span>
             </div>
 
             {topReaders.length === 0 ? (
-              <div className="py-6 text-center text-slate-400 text-xs">
+              <div className="py-6 text-center text-[#756B82] text-xs">
                 Hələ heç bir oxu statistikası formalaşmayıb.
               </div>
             ) : (
-              <div className="space-y-2.5">
+              <div className="divide-y divide-[#E9E1F1] border border-[#E9E1F1]">
                 {topReaders.map((r, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50/70 border border-slate-200/60"
+                    className="flex items-center justify-between gap-3 p-3.5 bg-[#FFFFFF]"
                   >
                     <div className="flex items-center gap-3">
-                      <span className="w-6 h-6 rounded-lg bg-indigo-600 text-white font-extrabold text-xs flex items-center justify-center flex-shrink-0">
+                      <span className="w-6 h-6 bg-[#24123F] text-[#FFFFFF] font-mono font-bold text-xs flex items-center justify-center flex-shrink-0">
                         {idx + 1}
                       </span>
                       <div>
-                        <h4 className="text-xs font-bold text-slate-900">{r.readerName}</h4>
-                        <p className="text-[10px] text-slate-400 font-mono">Bilet: {r.ticket} • {r.dept}</p>
+                        <h4 className="text-xs font-bold text-[#21172D]">{r.readerName}</h4>
+                        <p className="text-[10px] text-[#756B82] font-mono">Bilet: {r.ticket} • {r.dept}</p>
                       </div>
                     </div>
 
-                    <span className="text-xs font-extrabold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-lg border border-indigo-100">
+                    <span className="text-xs font-bold text-[#59358C] bg-[#F7F4FC] px-2.5 py-0.5 border border-[#D8C9EF]">
                       {r.count} kitab
                     </span>
                   </div>
@@ -1121,37 +1130,37 @@ export default function HesabatlarPage() {
             )}
           </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-xs space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                <BookOpen className="w-4 h-4 text-indigo-600" />
+          <div className="bg-[#FFFFFF] border border-[#E9E1F1] p-5 sm:p-6 space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E9E1F1]">
+              <h2 className="font-display text-base font-bold text-[#21172D] flex items-center gap-2">
+                <BookOpen className="w-4 h-4 text-[#59358C]" />
                 Ən Çox Müraciət Olunan Nəşrlər
               </h2>
-              <span className="text-xs text-slate-400 font-medium">Top 5 Nəşr</span>
+              <span className="text-xs text-[#756B82] font-medium">Top 5 Nəşr</span>
             </div>
 
             {topBooks.length === 0 ? (
-              <div className="py-6 text-center text-slate-400 text-xs">
+              <div className="py-6 text-center text-[#756B82] text-xs">
                 Hələ heç bir kitab istiqrazı formalaşmayıb.
               </div>
             ) : (
-              <div className="space-y-2.5">
+              <div className="divide-y divide-[#E9E1F1] border border-[#E9E1F1]">
                 {topBooks.map((b, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50/70 border border-slate-200/60"
+                    className="flex items-center justify-between gap-3 p-3.5 bg-[#FFFFFF]"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <span className="w-6 h-6 rounded-lg bg-emerald-600 text-white font-extrabold text-xs flex items-center justify-center flex-shrink-0">
+                      <span className="w-6 h-6 bg-[#59358C] text-[#FFFFFF] font-mono font-bold text-xs flex items-center justify-center flex-shrink-0">
                         {idx + 1}
                       </span>
                       <div className="min-w-0">
-                        <h4 className="text-xs font-bold text-slate-900 truncate">{b.title}</h4>
-                        <p className="text-[10px] text-slate-400 truncate">{b.author} • {b.category}</p>
+                        <h4 className="text-xs font-bold text-[#21172D] truncate">{b.title}</h4>
+                        <p className="text-[10px] text-[#756B82] truncate">{b.author} • {b.category}</p>
                       </div>
                     </div>
 
-                    <span className="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-100 flex-shrink-0">
+                    <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 border border-emerald-200 flex-shrink-0">
                       {b.count} dəfə
                     </span>
                   </div>

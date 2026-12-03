@@ -8,20 +8,13 @@ import {
   MapPin,
   Edit,
   Trash2,
-  Filter,
-  CheckCircle2,
-  Clock,
   AlertTriangle,
   BookOpen,
-  ArrowRight,
-  ShieldAlert,
 } from "lucide-react";
 import {
   BookCopy,
   getCopies,
   deleteCopy,
-  CopyCondition,
-  CopyStatus,
 } from "@/services/books-service";
 import { EditCopyModal } from "@/components/copies/edit-copy-modal";
 
@@ -29,13 +22,11 @@ export default function NusxelerPage() {
   const [copies, setCopies] = useState<BookCopy[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Filters
   const [searchInv, setSearchInv] = useState("");
   const [filterShelf, setFilterShelf] = useState("all");
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [filterCondition, setFilterCondition] = useState<string>("all");
 
-  // Edit Modal State
   const [editingCopy, setEditingCopy] = useState<BookCopy | null>(null);
 
   const fetchCopies = async () => {
@@ -52,13 +43,11 @@ export default function NusxelerPage() {
 
   useEffect(() => {
     fetchCopies();
-
     const handleUpdate = () => fetchCopies();
     window.addEventListener("libra-data-updated", handleUpdate);
     return () => window.removeEventListener("libra-data-updated", handleUpdate);
   }, []);
 
-  // Unique Shelf locations list
   const shelfLocationsList = useMemo(() => {
     const set = new Set<string>();
     copies.forEach((c) => {
@@ -67,7 +56,6 @@ export default function NusxelerPage() {
     return Array.from(set);
   }, [copies]);
 
-  // Filtered Copies
   const filteredCopies = useMemo(() => {
     return copies.filter((copy) => {
       const q = searchInv.toLowerCase().trim();
@@ -77,14 +65,9 @@ export default function NusxelerPage() {
         copy.bookTitle.toLowerCase().includes(q) ||
         copy.bookAuthor.toLowerCase().includes(q);
 
-      const matchesShelf =
-        filterShelf === "all" || copy.shelfLocation === filterShelf;
-
-      const matchesStatus =
-        filterStatus === "all" || copy.status === filterStatus;
-
-      const matchesCondition =
-        filterCondition === "all" || copy.condition === filterCondition;
+      const matchesShelf = filterShelf === "all" || copy.shelfLocation === filterShelf;
+      const matchesStatus = filterStatus === "all" || copy.status === filterStatus;
+      const matchesCondition = filterCondition === "all" || copy.condition === filterCondition;
 
       return matchesSearch && matchesShelf && matchesStatus && matchesCondition;
     });
@@ -97,82 +80,79 @@ export default function NusxelerPage() {
     }
   };
 
-  // Metric counts
   const availableCount = copies.filter((c) => c.status === "Fondda").length;
   const borrowedCount = copies.filter((c) => c.status === "Oxucuda").length;
   const repairCount = copies.filter((c) => c.condition === "Təmirə ehtiyac var" || c.condition === "Yararsız").length;
 
   return (
     <div className="space-y-6 pb-12">
-      {/* 1. Header & Summary Stats */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-slate-200">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-4 border-b border-[#E9E1F1]">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+          <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#7651B5] block mb-1">
+            E-KİTABXANA • İnventar Uçotu
+          </span>
+          <div className="flex items-center gap-3">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#21172D]">
               Fiziki Nüsxələr
             </h1>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-100 text-blue-700 text-xs font-semibold">
-              <Layers className="w-3.5 h-3.5 text-blue-600" />
-              {copies.length} fiziki nüsxə
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-[#FFFFFF] border border-[#D8C9EF] text-[#59358C] text-xs font-bold">
+              {copies.length} nüsxə
             </span>
           </div>
-          <p className="text-sm text-slate-500 mt-1">
-            Manual inventar uçotu, fiziki vəziyyət və rəf ünvanlarının idarə olunması
+          <p className="text-xs sm:text-sm text-[#756B82] mt-1">
+            Unikal inventar nömrələri, fiziki vəziyyət və rəf ünvanlarının idarə olunması
           </p>
         </div>
 
         <Link
           href="/kitablar"
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold shadow-2xs transition-colors self-start sm:self-auto"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#FFFFFF] border border-[#D8C9EF] hover:bg-[#F7F4FC] text-[#24123F] text-xs sm:text-sm font-bold transition-colors self-start sm:self-auto"
         >
-          <BookOpen className="w-4 h-4 text-indigo-600" />
+          <BookOpen className="w-4 h-4 text-[#59358C]" />
           <span>Kitab Fonduna Keç</span>
         </Link>
       </div>
 
-      {/* Quick Status Pills */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="p-3.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
-          <span className="text-[11px] font-semibold text-slate-400 block uppercase">Cəmi Nüsxə</span>
-          <span className="text-xl font-extrabold text-slate-900">{copies.length}</span>
+      {/* KPI Ledger Strip */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-[#E9E1F1] border border-[#E9E1F1]">
+        <div className="p-4 bg-[#FFFFFF]">
+          <span className="text-[10px] font-bold text-[#756B82] block uppercase tracking-wider">Cəmi Nüsxə</span>
+          <span className="font-display text-2xl font-bold text-[#21172D] mt-1 block">{copies.length}</span>
         </div>
-        <div className="p-3.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
-          <span className="text-[11px] font-semibold text-emerald-600 block uppercase">Rəfdə / Hazır</span>
-          <span className="text-xl font-extrabold text-emerald-700">{availableCount}</span>
+        <div className="p-4 bg-[#FFFFFF]">
+          <span className="text-[10px] font-bold text-emerald-700 block uppercase tracking-wider">Rəfdə / Hazır</span>
+          <span className="font-display text-2xl font-bold text-emerald-700 mt-1 block">{availableCount}</span>
         </div>
-        <div className="p-3.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
-          <span className="text-[11px] font-semibold text-indigo-600 block uppercase">Oxucuda</span>
-          <span className="text-xl font-extrabold text-indigo-700">{borrowedCount}</span>
+        <div className="p-4 bg-[#FFFFFF]">
+          <span className="text-[10px] font-bold text-[#59358C] block uppercase tracking-wider">Oxucuda</span>
+          <span className="font-display text-2xl font-bold text-[#59358C] mt-1 block">{borrowedCount}</span>
         </div>
-        <div className="p-3.5 rounded-xl bg-white border border-slate-200/80 shadow-2xs">
-          <span className="text-[11px] font-semibold text-amber-600 block uppercase">Təmir / Yararsız</span>
-          <span className="text-xl font-extrabold text-amber-700">{repairCount}</span>
+        <div className="p-4 bg-[#FFFFFF]">
+          <span className="text-[10px] font-bold text-amber-700 block uppercase tracking-wider">Təmir / Yararsız</span>
+          <span className="font-display text-2xl font-bold text-amber-700 mt-1 block">{repairCount}</span>
         </div>
       </div>
 
-      {/* 2. Fast Filter Toolbar */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs space-y-3">
+      {/* Filter Toolbar */}
+      <div className="bg-[#FFFFFF] border border-[#E9E1F1] p-4 space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-          {/* Inventory Number & Book Search */}
           <div className="sm:col-span-4 relative">
-            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-              <Search className="w-4 h-4" />
-            </div>
+            <Search className="w-4 h-4 text-[#756B82] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchInv}
               onChange={(e) => setSearchInv(e.target.value)}
               placeholder="İnventar № və ya Kitab adı..."
-              className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white transition-all font-mono text-xs"
+              className="w-full pl-10 pr-4 py-2.5 text-xs bg-[#F7F4FC] border border-[#E9E1F1] text-[#21172D] placeholder-[#756B82] focus:outline-none focus:border-[#7651B5] focus:bg-[#FFFFFF] font-mono"
             />
           </div>
 
-          {/* Shelf Location Filter */}
           <div className="sm:col-span-3">
             <select
               value={filterShelf}
               onChange={(e) => setFilterShelf(e.target.value)}
-              className="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white transition-all"
+              className="w-full px-3 py-2.5 text-xs sm:text-sm bg-[#F7F4FC] border border-[#E9E1F1] text-[#21172D] focus:outline-none focus:border-[#7651B5]"
             >
               <option value="all">Bütün Rəf Yerləri</option>
               {shelfLocationsList.map((loc) => (
@@ -183,12 +163,11 @@ export default function NusxelerPage() {
             </select>
           </div>
 
-          {/* Physical Condition Filter */}
           <div className="sm:col-span-3">
             <select
               value={filterCondition}
               onChange={(e) => setFilterCondition(e.target.value)}
-              className="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white transition-all"
+              className="w-full px-3 py-2.5 text-xs sm:text-sm bg-[#F7F4FC] border border-[#E9E1F1] text-[#21172D] focus:outline-none focus:border-[#7651B5]"
             >
               <option value="all">Bütün Fiziki Vəziyyətlər</option>
               <option value="Əla">Əla vəziyyətdə</option>
@@ -198,12 +177,11 @@ export default function NusxelerPage() {
             </select>
           </div>
 
-          {/* Status Filter */}
           <div className="sm:col-span-2">
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
-              className="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white transition-all"
+              className="w-full px-3 py-2.5 text-xs sm:text-sm bg-[#F7F4FC] border border-[#E9E1F1] text-[#21172D] focus:outline-none focus:border-[#7651B5]"
             >
               <option value="all">Bütün Statuslar</option>
               <option value="Fondda">Fondda (Rəfdə)</option>
@@ -213,10 +191,9 @@ export default function NusxelerPage() {
           </div>
         </div>
 
-        {/* Toolbar Footer */}
-        <div className="flex items-center justify-between text-xs text-slate-500 pt-1">
+        <div className="flex items-center justify-between text-xs text-[#756B82] pt-1">
           <span>
-            Göstərilən nüsxə sayı: <strong className="text-slate-800">{filteredCopies.length}</strong> / {copies.length}
+            Göstərilən nüsxə sayı: <strong className="text-[#21172D]">{filteredCopies.length}</strong> / {copies.length}
           </span>
           {(searchInv || filterShelf !== "all" || filterStatus !== "all" || filterCondition !== "all") && (
             <button
@@ -226,7 +203,7 @@ export default function NusxelerPage() {
                 setFilterStatus("all");
                 setFilterCondition("all");
               }}
-              className="text-indigo-600 hover:underline font-medium"
+              className="text-[#59358C] hover:underline font-semibold"
             >
               Filtrləri sıfırla
             </button>
@@ -234,39 +211,37 @@ export default function NusxelerPage() {
         </div>
       </div>
 
-      {/* 3. Table or Graceful Empty State */}
+      {/* Table or Empty State */}
       {isLoading ? (
-        <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center text-slate-400 text-sm">
+        <div className="bg-[#FFFFFF] border border-[#E9E1F1] p-12 text-center text-[#756B82] text-sm">
           Fiziki nüsxələr yüklənir...
         </div>
       ) : copies.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-8 sm:p-14 text-center flex flex-col items-center justify-center min-h-[360px] shadow-xs">
-          <div className="w-16 h-16 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 shadow-sm mb-4">
-            <Layers className="w-8 h-8" />
+        <div className="bg-[#FFFFFF] border border-[#E9E1F1] p-10 sm:p-14 text-center flex flex-col items-center justify-center min-h-[340px]">
+          <div className="w-14 h-14 bg-[#F7F4FC] border border-[#D8C9EF] flex items-center justify-center text-[#59358C] mb-4">
+            <Layers className="w-7 h-7" />
           </div>
-          <h3 className="text-lg font-bold text-slate-900 mb-1">
+          <h3 className="font-display text-lg font-bold text-[#21172D] mb-1">
             Bazada heç bir fiziki nüsxə qeydiyyatı yoxdur
           </h3>
-          <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto leading-relaxed mb-6">
+          <p className="text-xs sm:text-sm text-[#756B82] max-w-md mx-auto leading-relaxed mb-6">
             Kitab fonduna yeni nəşr əlavə edərkən nüsxə sayını qeyd etdikdə, sistem avtomatik olaraq unikal inventar nömrələri formalaşdıracaq.
           </p>
           <Link
             href="/kitablar"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-all"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#59358C] hover:bg-[#38205C] text-[#FFFFFF] text-xs sm:text-sm font-bold transition-colors"
           >
             <BookOpen className="w-4 h-4" />
             <span>Kitab fonduna daxil ol və əlavə et</span>
           </Link>
         </div>
       ) : filteredCopies.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-10 text-center flex flex-col items-center justify-center shadow-xs">
-          <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
-            <Search className="w-6 h-6" />
-          </div>
-          <h4 className="text-base font-semibold text-slate-800 mb-1">
+        <div className="bg-[#FFFFFF] border border-[#E9E1F1] p-10 text-center flex flex-col items-center justify-center">
+          <Search className="w-7 h-7 text-[#7651B5] mb-3" />
+          <h4 className="font-display text-base font-bold text-[#21172D] mb-1">
             Axtarışa uyğun fiziki nüsxə tapılmadı
           </h4>
-          <p className="text-xs text-slate-500 max-w-sm mb-4">
+          <p className="text-xs text-[#756B82] max-w-sm mb-4">
             İnventar nömrəsini və ya tətbiq olunmuş rəf/status filtrlərini yoxlayın.
           </p>
           <button
@@ -276,122 +251,99 @@ export default function NusxelerPage() {
               setFilterStatus("all");
               setFilterCondition("all");
             }}
-            className="px-3.5 py-1.5 text-xs font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors"
+            className="px-4 py-2 text-xs font-bold text-[#FFFFFF] bg-[#59358C] hover:bg-[#38205C]"
           >
             Filtrləri təmizlə
           </button>
         </div>
       ) : (
-        /* Copies Table */
-        <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-xs">
+        <div className="bg-[#FFFFFF] border border-[#E9E1F1] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-                  <th className="py-3 px-4">İnventar №</th>
-                  <th className="py-3 px-4">Aid Olduğu Kitab</th>
-                  <th className="py-3 px-4">Rəf Ünvanı</th>
-                  <th className="py-3 px-4">Fiziki Vəziyyəti</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4 text-right">Əməliyyatlar</th>
+                <tr className="bg-[#F7F4FC] border-b border-[#E9E1F1] text-[10px] font-bold text-[#756B82] uppercase tracking-wider">
+                  <th className="py-3.5 px-4">İnventar №</th>
+                  <th className="py-3.5 px-4">Aid Olduğu Kitab</th>
+                  <th className="py-3.5 px-4">Rəf Ünvanı</th>
+                  <th className="py-3.5 px-4">Fiziki Vəziyyəti</th>
+                  <th className="py-3.5 px-4">Status</th>
+                  <th className="py-3.5 px-4 text-right">Əməliyyatlar</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#E9E1F1]">
                 {filteredCopies.map((copy) => (
-                  <tr
-                    key={copy.id}
-                    className="hover:bg-slate-50/70 transition-colors group"
-                  >
-                    {/* Inventory ID */}
+                  <tr key={copy.id} className="hover:bg-[#F7F4FC]/60 transition-colors">
                     <td className="py-3 px-4">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono font-extrabold text-indigo-900 bg-indigo-50/80 px-2.5 py-1 rounded-md border border-indigo-100 text-xs">
-                          {copy.inventoryNumber}
-                        </span>
-                      </div>
+                      <span className="font-mono font-bold text-[#24123F] bg-[#F7F4FC] px-2.5 py-1 border border-[#D8C9EF] text-xs">
+                        {copy.inventoryNumber}
+                      </span>
                     </td>
 
-                    {/* Book Title & Author */}
                     <td className="py-3 px-4">
                       <div className="max-w-xs">
-                        <span className="font-bold text-slate-900 block truncate">
+                        <span className="font-bold text-[#21172D] block truncate">
                           {copy.bookTitle}
                         </span>
-                        <span className="text-[11px] text-slate-500 block">
+                        <span className="text-[11px] text-[#756B82] block">
                           {copy.bookAuthor}
                         </span>
                       </div>
                     </td>
 
-                    {/* Shelf Location */}
                     <td className="py-3 px-4">
-                      <div className="flex items-center gap-1.5 text-slate-700 font-medium">
-                        <MapPin className="w-3.5 h-3.5 text-indigo-600 flex-shrink-0" />
+                      <div className="flex items-center gap-1.5 text-[#21172D] font-medium">
+                        <MapPin className="w-3.5 h-3.5 text-[#7651B5] flex-shrink-0" />
                         <span>{copy.shelfLocation}</span>
                       </div>
                     </td>
 
-                    {/* Physical Condition */}
                     <td className="py-3 px-4">
                       <span
-                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 text-[10px] font-bold ${
                           copy.condition === "Əla"
-                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
+                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                             : copy.condition === "Yaxşı"
-                            ? "bg-blue-50 text-blue-700 border border-blue-200/60"
+                            ? "bg-[#F7F4FC] text-[#59358C] border border-[#D8C9EF]"
                             : copy.condition === "Təmirə ehtiyac var"
-                            ? "bg-amber-50 text-amber-700 border border-amber-200/60"
-                            : "bg-rose-50 text-rose-700 border border-rose-200/60"
+                            ? "bg-amber-50 text-amber-800 border border-amber-200"
+                            : "bg-rose-50 text-rose-700 border border-rose-200"
                         }`}
                       >
                         {copy.condition === "Təmirə ehtiyac var" && (
-                          <AlertTriangle className="w-3 h-3 text-amber-600" />
+                          <AlertTriangle className="w-3 h-3" />
                         )}
                         {copy.condition}
                       </span>
                     </td>
 
-                    {/* Status */}
                     <td className="py-3 px-4">
                       <span
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[10px] font-bold ${
                           copy.status === "Fondda"
-                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
+                            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                             : copy.status === "Oxucuda"
-                            ? "bg-indigo-50 text-indigo-700 border border-indigo-200/60"
-                            : "bg-slate-100 text-slate-600 border border-slate-200/60"
+                            ? "bg-[#F7F4FC] text-[#59358C] border border-[#D8C9EF]"
+                            : "bg-slate-100 text-slate-600 border border-slate-200"
                         }`}
                       >
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full ${
-                            copy.status === "Fondda"
-                              ? "bg-emerald-500"
-                              : copy.status === "Oxucuda"
-                              ? "bg-indigo-500"
-                              : "bg-slate-400"
-                          }`}
-                        />
                         {copy.status}
                       </span>
                     </td>
 
-                    {/* Actions */}
                     <td className="py-3 px-4 text-right">
                       <div className="flex items-center justify-end gap-1.5">
                         <button
                           onClick={() => setEditingCopy(copy)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 border border-slate-200 hover:border-blue-200 transition-all font-medium text-[11px]"
-                          title="Redaktə et (Vəziyyət və Rəf yeri)"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 text-[#24123F] hover:bg-[#F7F4FC] border border-[#E9E1F1] font-semibold text-[11px]"
                         >
-                          <Edit className="w-3.5 h-3.5 text-blue-600" />
+                          <Edit className="w-3.5 h-3.5 text-[#59358C]" />
                           <span>Redaktə et</span>
                         </button>
                         <button
                           onClick={() => handleDeleteCopy(copy)}
-                          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 transition-all font-medium text-[11px]"
-                          title="Fiziki nüsxəni sil"
+                          className="inline-flex items-center gap-1 px-2 py-1 text-rose-700 hover:bg-rose-50 border border-[#E9E1F1] font-semibold text-[11px]"
                         >
-                          <Trash2 className="w-3.5 h-3.5 text-rose-500" />
+                          <Trash2 className="w-3.5 h-3.5" />
                           <span>Sil</span>
                         </button>
                       </div>
@@ -404,7 +356,6 @@ export default function NusxelerPage() {
         </div>
       )}
 
-      {/* Edit Copy Modal */}
       <EditCopyModal
         isOpen={Boolean(editingCopy)}
         copy={editingCopy}

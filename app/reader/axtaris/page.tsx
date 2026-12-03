@@ -1,6 +1,12 @@
-import { redirect } from "next/navigation";
+"use client";
+
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
 export default function ReaderAxtarisRedirectPage() {
-  redirect("/reader/kataloq");
+  const router = useRouter();
+  useEffect(() => {
+    router.replace("/reader/kataloq");
+  }, [router]);
+  return null;
 }
-

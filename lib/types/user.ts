@@ -1,4 +1,4 @@
-export type UserRole = "admin" | "oxucu" | "librarian" | "reader";
+export type UserRole = "admin" | "oxucu" | "librarian" | "reader" | "readonly";
 
 export type ReaderUserCategory = "Tələbə" | "Müəllim" | "Əməkdaş";
 export type ReaderRole = "student" | "teacher" | "staff";

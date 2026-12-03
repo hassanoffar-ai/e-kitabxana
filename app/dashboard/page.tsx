@@ -1,13 +1,14 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Plus, RefreshCw, Sparkles, BookOpen } from "lucide-react";
+import { Plus, RefreshCw } from "lucide-react";
 import {
   getDashboardData,
   initialZeroDashboardData,
   DashboardData,
 } from "@/services/dashboard-service";
 import { createBook } from "@/services/books-service";
+import { useAuth } from "@/lib/auth-context";
 import { StatCards } from "@/components/dashboard/stat-cards";
 import { TurnoverChart } from "@/components/dashboard/turnover-chart";
 import { CategoryChart } from "@/components/dashboard/category-chart";
@@ -16,10 +17,12 @@ import { ActivityWidget } from "@/components/dashboard/activity-widget";
 import { NewBookModal } from "@/components/dashboard/new-book-modal";
 
 export default function DashboardPage() {
+  const { profile } = useAuth();
   const [data, setData] = useState<DashboardData>(initialZeroDashboardData);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [lastSyncTime, setLastSyncTime] = useState<string>("");
 
   const loadData = async (isManual = false) => {
@@ -29,14 +32,16 @@ export default function DashboardPage() {
       setIsLoading(true);
     }
     try {
+      setErrorMessage(null);
       const result = await getDashboardData();
       setData(result);
       const now = new Date();
       setLastSyncTime(
         now.toLocaleTimeString("az-AZ", { hour: "2-digit", minute: "2-digit" })
       );
-    } catch (err) {
+    } catch (err: any) {
       console.error("Dashboard məlumatları yüklənərkən xəta baş verdi:", err);
+      setErrorMessage(err?.message || "Məlumatlar yüklənərkən xəta baş verdi.");
     } finally {
       setIsRefreshing(false);
       setIsLoading(false);
@@ -51,7 +56,6 @@ export default function DashboardPage() {
     return () => window.removeEventListener("libra-data-updated", handleUpdate);
   }, []);
 
-  // Yeni kitab əlavə edildikdə kitab fonduna daxil edirik və dashboard-u yeniləyirik
   const handleAddNewBook = async (newBook: {
     title: string;
     author: string;
@@ -75,38 +79,35 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6 pb-8">
-      {/* 1. WELCOME HEADER */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-slate-200/80">
+      {/* Editorial Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-4 border-b border-[#E9E1F1]">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
-              Salam, Administrator!
-            </h1>
-            <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-100/80 text-indigo-700 text-xs font-semibold">
-              <Sparkles className="w-3 h-3 text-indigo-500" />
-              Peşə Kitabxanası
-            </span>
-          </div>
-          <p className="text-sm text-slate-500 mt-1">
-            Kitabxananın cari vəziyyətinə və dövriyyəsinə ümumi baxış.
+          <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#7651B5] block mb-1">
+            E-KİTABXANA • İdarəetmə Paneli
+          </span>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#21172D]">
+            Salam, {profile?.firstName || "Administrator"}
+          </h1>
+          <p className="text-xs sm:text-sm text-[#756B82] mt-1">
+            Kitabxana fondunun cari göstəriciləri, dövriyyə dinamikası və son əməliyyatlar
+            {lastSyncTime ? ` • Son yenilənmə: ${lastSyncTime}` : ""}
           </p>
         </div>
 
-        {/* Action Buttons */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={() => loadData(true)}
             disabled={isRefreshing || isLoading}
             title="Məlumatları yenilə"
-            className="p-2.5 rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-50 shadow-2xs transition-colors disabled:opacity-50"
+            className="p-2.5 border border-[#E9E1F1] bg-[#FFFFFF] text-[#756B82] hover:text-[#24123F] hover:bg-[#F7F4FC] transition-colors disabled:opacity-50"
           >
-            <RefreshCw className={`w-4 h-4 ${isRefreshing ? "animate-spin text-indigo-600" : ""}`} />
+            <RefreshCw className={`w-4 h-4 ${isRefreshing ? "animate-spin text-[#59358C]" : ""}`} />
           </button>
 
           <button
             onClick={() => setIsModalOpen(true)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-indigo-900/20 transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#59358C] hover:bg-[#38205C] active:bg-[#24123F] text-[#FFFFFF] text-xs sm:text-sm font-bold transition-colors"
           >
             <Plus className="w-4 h-4" />
             <span>Yeni Kitab Əlavə Et</span>
@@ -114,12 +115,29 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* 2. KEY STATISTIC CARDS */}
+      {errorMessage && (
+        <div className="p-3.5 bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium">
+          {errorMessage}
+        </div>
+      )}
+
+      {/* Key Statistics Ledger */}
       <section>
-        <StatCards stats={data.stats} />
+        {isLoading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-[#E9E1F1] border border-[#E9E1F1]">
+            {[1, 2, 3, 4, 5, 6].map((n) => (
+              <div key={n} className="bg-[#FFFFFF] p-6 h-32 animate-pulse space-y-3">
+                <div className="h-3 w-24 bg-[#F7F4FC]" />
+                <div className="h-7 w-16 bg-[#E9E1F1]" />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <StatCards stats={data.stats} />
+        )}
       </section>
 
-      {/* 3. DATA VISUALIZATION (CHARTS) */}
+      {/* Data Visualization */}
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
           <TurnoverChart data={data.turnover} />
@@ -129,13 +147,12 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      {/* 4. RECENT ACTIVITY & URGENT ALERTS WIDGETS */}
+      {/* Recent Activity & Urgent Alerts */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <AlertsWidget alerts={data.overdueAlerts} />
         <ActivityWidget activities={data.recentActivities} />
       </section>
 
-      {/* Modal: Yeni Kitab Əlavə Et */}
       <NewBookModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}

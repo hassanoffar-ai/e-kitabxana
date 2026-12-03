@@ -15,9 +15,8 @@ import {
   Check,
 } from "lucide-react";
 import {
-  createDigitalResource,
+  createDigitalResourceWithFile,
   updateDigitalResource,
-  uploadDigitalResourceFile,
   DigitalResource,
 } from "@/services/digital-library-service";
 
@@ -163,71 +162,62 @@ export function AddResourceModal({
 
     try {
       let finalFileUrl = fileUrl.trim();
-      let storagePath = editResource?.storagePath || "";
+      const storagePath = editResource?.storagePath || "";
       let finalFileName = editResource?.fileName || "";
 
-      // If user uploaded a new local file from device
-      if (activeTab === "file" && selectedFile) {
-        finalFileName = selectedFile.name;
-        setUploadProgress(0);
-
-        try {
-          const uploadResult = await uploadDigitalResourceFile(
-            selectedFile,
-            (percentage) => {
-              setUploadProgress(percentage);
-            }
-          );
-
-          finalFileUrl = uploadResult.url;
-          storagePath = uploadResult.pathname || uploadResult.url;
-        } catch (uploadErr: any) {
-          console.error("Vercel Blob client upload error:", uploadErr);
-          setUploadProgress(null);
-          throw new Error(
-            `Fayl yüklənə bilmədi: ${uploadErr?.message || "Xəta baş verdi"}. Zəhmət olmasa internet bağlantınızı yoxlayın və ya 'URL / Keçid' bölməsindən istifadə edin.`
-          );
-        }
-      } else if (activeTab === "url" && !finalFileUrl) {
+      if (activeTab === "url" && !finalFileUrl) {
         throw new Error("Zəhmət olmasa resurs üçün keçid (URL) daxil edin.");
-      } else if (!finalFileName && finalFileUrl) {
+      } else if (!selectedFile && !finalFileName && finalFileUrl) {
         const urlBase = finalFileUrl.split("/").pop()?.split("?")[0] || "";
         finalFileName = urlBase || `${title.trim().replace(/\s+/g, "_")}.${format.toLowerCase()}`;
+      } else if (activeTab === "file" && !selectedFile && !editResource) {
+        throw new Error("Zəhmət olmasa yükləmək üçün fayl seçin və ya 'URL / Keçid' bölməsindən istifadə edin.");
       }
 
-      // STRICT VALIDATION: Ensure NO base64 data URLs or raw blobs enter the database
       if (finalFileUrl.startsWith("data:")) {
-        throw new Error("Fayl məzmunu (Base64) birbaşa verilənlər bazasında saxlanıla bilməz. Yalnız yüngül bulud yaddaşı (Vercel Blob) və ya birbaşa keçid (URL) qəbul edilir.");
+        throw new Error("Fayl məzmunu (Base64) birbaşa göndərilə bilməz. Zəhmət olmasa fayl seçin və ya birbaşa URL daxil edin.");
+      }
+
+      if (activeTab === "file" && selectedFile) {
+        setUploadProgress(0);
       }
 
       if (editResource) {
-        await updateDigitalResource(editResource.id, {
-          title: title.trim(),
-          author: author.trim(),
-          category,
-          format,
-          fileFormat: format,
-          fileSize: fileSize.trim() || "4.0 MB",
-          fileUrl: finalFileUrl,
-          fileName: finalFileName,
-          originalFileName: finalFileName,
-          storagePath,
-          description: description.trim(),
-        });
+        await updateDigitalResource(
+          editResource.id,
+          {
+            title: title.trim(),
+            author: author.trim(),
+            category,
+            format,
+            fileFormat: format,
+            fileSize: fileSize.trim() || "4.0 MB",
+            fileUrl: activeTab === "url" ? finalFileUrl : editResource.fileUrl,
+            fileName: finalFileName || selectedFile?.name || editResource.fileName,
+            originalFileName: finalFileName || selectedFile?.name || editResource.originalFileName,
+            storagePath,
+            description: description.trim(),
+          },
+          activeTab === "file" ? selectedFile : null,
+          (pct) => setUploadProgress(pct)
+        );
       } else {
-        await createDigitalResource({
-          title: title.trim(),
-          author: author.trim(),
-          category,
-          format,
-          fileFormat: format,
-          fileSize: fileSize.trim() || "4.0 MB",
-          fileUrl: finalFileUrl,
-          fileName: finalFileName,
-          originalFileName: finalFileName,
-          storagePath,
-          description: description.trim(),
-        });
+        await createDigitalResourceWithFile(
+          {
+            title: title.trim(),
+            author: author.trim(),
+            category,
+            format,
+            fileFormat: format,
+            fileSize: fileSize.trim() || "4.0 MB",
+            fileUrl: activeTab === "url" ? finalFileUrl : "",
+            fileName: finalFileName || selectedFile?.name || "",
+            originalFileName: finalFileName || selectedFile?.name || "",
+            description: description.trim(),
+          },
+          activeTab === "file" ? selectedFile : null,
+          (pct) => setUploadProgress(pct)
+        );
       }
 
       setIsSuccess(true);
@@ -245,27 +235,24 @@ export function AddResourceModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-      {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-[#24123F]/75 backdrop-blur-xs transition-opacity"
         onClick={onClose}
       />
 
-      {/* Modal Dialog */}
-      <div className="relative w-full max-w-xl bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-200 my-8">
-        {/* Header */}
-        <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+      <div className="relative w-full max-w-xl bg-[#FFFFFF] border border-[#E9E1F1] shadow-2xl overflow-hidden z-10 animate-soft-scale my-8">
+        <div className="px-6 py-4 bg-[#24123F] text-[#FFFFFF] flex items-center justify-between border-b border-[#38205C]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm flex-shrink-0">
+            <div className="w-10 h-10 bg-[#59358C] border border-[#A88BD7]/40 flex items-center justify-center text-[#FFFFFF] flex-shrink-0">
               <FileUp className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-white">
+              <h3 className="font-display text-base font-bold text-[#FFFFFF]">
                 {editResource
                   ? "Elektron Resursu Redaktə Et"
                   : "Yeni Elektron Resurs Əlavə Et"}
               </h3>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[#D8C9EF]">
                 {editResource
                   ? "Mövcud rəqəmsal vəsaitin məlumatlarını yeniləyin"
                   : "Rəqəmsal dərslik, vəsait və ya elektron kitab yüklənməsi"}
@@ -274,7 +261,7 @@ export function AddResourceModal({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            className="p-1.5 text-[#D8C9EF] hover:text-[#FFFFFF] hover:bg-[#38205C] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -409,7 +396,7 @@ export function AddResourceModal({
                     <div className="flex items-center justify-between text-xs font-bold text-indigo-900">
                       <span className="flex items-center gap-2">
                         <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-600" />
-                        <span>Fayl bulud yaddaşına yüklənir...</span>
+                        <span>Fayl server yaddaşına yüklənir...</span>
                       </span>
                       <span className="font-mono text-indigo-700 bg-white px-2.5 py-0.5 rounded-md border border-indigo-200 text-xs font-bold shadow-2xs">
                         {uploadProgress}%
@@ -555,7 +542,7 @@ export function AddResourceModal({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-xs sm:text-sm font-bold shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500/30 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#59358C] hover:bg-[#38205C] text-[#FFFFFF] text-xs sm:text-sm font-bold transition-colors disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
               >
                 {isSubmitting ? (
                   <>

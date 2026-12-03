@@ -5,15 +5,10 @@ import {
   Users,
   Plus,
   Search,
-  Filter,
   Eye,
   Edit2,
   Trash2,
-  Phone,
-  Mail,
-  Building,
   CheckCircle2,
-  AlertTriangle,
   UserX,
   BookOpen,
   Clock,
@@ -37,12 +32,10 @@ export default function OxucularPage() {
   const [loans, setLoans] = useState<Loan[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Filters
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [selectedStatus, setSelectedStatus] = useState<string>("all");
 
-  // Modals
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [editingReader, setEditingReader] = useState<Reader | null>(null);
   const [viewingReader, setViewingReader] = useState<Reader | null>(null);
@@ -62,13 +55,11 @@ export default function OxucularPage() {
 
   useEffect(() => {
     fetchData();
-
     const handleUpdate = () => fetchData();
     window.addEventListener("libra-data-updated", handleUpdate);
     return () => window.removeEventListener("libra-data-updated", handleUpdate);
   }, []);
 
-  // Calculate active book count per reader
   const readerActiveBookCount = useMemo(() => {
     const map: Record<string, number> = {};
     loans.forEach((loan) => {
@@ -79,12 +70,10 @@ export default function OxucularPage() {
     return map;
   }, [loans]);
 
-  // Count of pending readers awaiting librarian approval
   const pendingCount = useMemo(() => {
     return readers.filter((r) => isReaderPending(r.status)).length;
   }, [readers]);
 
-  // Filtered readers
   const filteredReaders = useMemo(() => {
     return readers.filter((r) => {
       const q = searchQuery.toLowerCase().trim();
@@ -130,19 +119,21 @@ export default function OxucularPage() {
 
   return (
     <div className="space-y-6 pb-12">
-      {/* 1. Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-slate-200">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-4 border-b border-[#E9E1F1]">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+          <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#7651B5] block mb-1">
+            E-KİTABXANA • Oxucu Reyestri
+          </span>
+          <div className="flex items-center gap-3">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#21172D]">
               Oxucular
             </h1>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-100/80 text-indigo-700 text-xs font-semibold">
-              <Users className="w-3.5 h-3.5 text-indigo-600" />
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-[#FFFFFF] border border-[#D8C9EF] text-[#59358C] text-xs font-bold">
               {readers.length} qeydiyyat
             </span>
           </div>
-          <p className="text-sm text-slate-500 mt-1">
+          <p className="text-xs sm:text-sm text-[#756B82] mt-1">
             Lənkəran Dövlət Peşə Təhsil Mərkəzinin tələbə, müəllim və əməkdaş oxucu bazası
           </p>
         </div>
@@ -152,23 +143,22 @@ export default function OxucularPage() {
             setEditingReader(null);
             setIsAddModalOpen(true);
           }}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-indigo-900/20 transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#59358C] hover:bg-[#38205C] text-[#FFFFFF] text-xs sm:text-sm font-bold transition-colors self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" />
           <span>Yeni Oxucu Əlavə Et</span>
         </button>
       </div>
 
-      {/* 2. Top Bar: Search & Filters */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs space-y-3">
-        {/* Quick Filter Tabs / Badges - Requirement 4 */}
-        <div className="flex flex-wrap items-center gap-2 pb-2 border-b border-slate-100">
+      {/* Filters */}
+      <div className="bg-[#FFFFFF] border border-[#E9E1F1] p-4 space-y-3">
+        <div className="flex flex-wrap items-center gap-2 pb-3 border-b border-[#E9E1F1]">
           <button
             onClick={() => setSelectedStatus("all")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+            className={`px-3 py-1.5 text-xs font-bold border transition-colors ${
               selectedStatus === "all"
-                ? "bg-slate-900 text-white shadow-xs"
-                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                ? "bg-[#24123F] text-[#FFFFFF] border-[#24123F]"
+                : "bg-[#F7F4FC] text-[#756B82] border-[#E9E1F1] hover:text-[#21172D]"
             }`}
           >
             Bütün Oxucular ({readers.length})
@@ -176,20 +166,20 @@ export default function OxucularPage() {
 
           <button
             onClick={() => setSelectedStatus("pending")}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold border transition-colors ${
               selectedStatus === "pending"
-                ? "bg-amber-600 text-white shadow-xs"
-                : "bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200/80"
+                ? "bg-amber-600 text-white border-amber-600"
+                : "bg-amber-50 text-amber-800 hover:bg-amber-100 border-amber-200"
             }`}
           >
             <Clock className="w-3.5 h-3.5" />
             <span>Təsdiq gözləyənlər</span>
             {pendingCount > 0 && (
               <span
-                className={`px-1.5 py-0.2 rounded-full text-[10px] font-black ${
+                className={`px-1.5 py-0.2 text-[10px] font-black ${
                   selectedStatus === "pending"
                     ? "bg-white text-amber-800"
-                    : "bg-amber-500 text-white animate-pulse"
+                    : "bg-amber-500 text-white"
                 }`}
               >
                 {pendingCount}
@@ -199,10 +189,10 @@ export default function OxucularPage() {
 
           <button
             onClick={() => setSelectedStatus("active")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+            className={`px-3 py-1.5 text-xs font-bold border transition-colors ${
               selectedStatus === "active"
-                ? "bg-emerald-600 text-white shadow-xs"
-                : "bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200/80"
+                ? "bg-emerald-600 text-white border-emerald-600"
+                : "bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border-emerald-200"
             }`}
           >
             Aktiv
@@ -210,10 +200,10 @@ export default function OxucularPage() {
 
           <button
             onClick={() => setSelectedStatus("blocked")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
+            className={`px-3 py-1.5 text-xs font-bold border transition-colors ${
               selectedStatus === "blocked"
-                ? "bg-rose-600 text-white shadow-xs"
-                : "bg-rose-50 text-rose-800 hover:bg-rose-100 border border-rose-200/80"
+                ? "bg-rose-600 text-white border-rose-600"
+                : "bg-rose-50 text-rose-800 hover:bg-rose-100 border-rose-200"
             }`}
           >
             Bloklanıb
@@ -221,26 +211,22 @@ export default function OxucularPage() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-          {/* Search field */}
           <div className="sm:col-span-6 relative">
-            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-              <Search className="w-4 h-4" />
-            </div>
+            <Search className="w-4 h-4 text-[#756B82] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Axtarış: Ad, Soyad, Bilet №, Qrup və ya Əlaqə..."
-              className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white transition-all"
+              className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-[#F7F4FC] border border-[#E9E1F1] text-[#21172D] placeholder-[#756B82] focus:outline-none focus:border-[#7651B5] focus:bg-[#FFFFFF]"
             />
           </div>
 
-          {/* Category filter */}
           <div className="sm:col-span-3">
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white transition-all"
+              className="w-full px-3 py-2.5 text-xs sm:text-sm bg-[#F7F4FC] border border-[#E9E1F1] text-[#21172D] focus:outline-none focus:border-[#7651B5]"
             >
               <option value="all">Bütün Kateqoriyalar</option>
               <option value="Tələbə">Tələbə</option>
@@ -249,12 +235,11 @@ export default function OxucularPage() {
             </select>
           </div>
 
-          {/* Status filter */}
           <div className="sm:col-span-3">
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
-              className="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white transition-all"
+              className="w-full px-3 py-2.5 text-xs sm:text-sm bg-[#F7F4FC] border border-[#E9E1F1] text-[#21172D] focus:outline-none focus:border-[#7651B5]"
             >
               <option value="all">Bütün Statuslar</option>
               <option value="pending">Təsdiq gözləyir ({pendingCount})</option>
@@ -265,10 +250,9 @@ export default function OxucularPage() {
           </div>
         </div>
 
-        {/* Footer info */}
-        <div className="flex items-center justify-between text-xs text-slate-500 pt-1">
+        <div className="flex items-center justify-between text-xs text-[#756B82] pt-1">
           <span>
-            Göstərilir: <strong className="text-slate-800">{filteredReaders.length}</strong> / {readers.length} oxucu
+            Göstərilir: <strong className="text-[#21172D]">{filteredReaders.length}</strong> / {readers.length} oxucu
           </span>
           {(searchQuery || selectedCategory !== "all" || selectedStatus !== "all") && (
             <button
@@ -277,7 +261,7 @@ export default function OxucularPage() {
                 setSelectedCategory("all");
                 setSelectedStatus("all");
               }}
-              className="text-indigo-600 hover:underline font-medium"
+              className="text-[#59358C] hover:underline font-semibold"
             >
               Filtrləri sıfırla
             </button>
@@ -285,21 +269,20 @@ export default function OxucularPage() {
         </div>
       </div>
 
-      {/* 3. Readers Table or Graceful Empty State */}
+      {/* Table or Empty State */}
       {isLoading ? (
-        <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center text-slate-400 text-sm">
+        <div className="bg-[#FFFFFF] border border-[#E9E1F1] p-12 text-center text-[#756B82] text-sm">
           Oxucu bazası yüklənir...
         </div>
       ) : readers.length === 0 ? (
-        /* Empty State: No readers */
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-8 sm:p-14 text-center flex flex-col items-center justify-center min-h-[380px] shadow-xs">
-          <div className="w-16 h-16 rounded-2xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600 shadow-sm mb-4">
-            <Users className="w-8 h-8" />
+        <div className="bg-[#FFFFFF] border border-[#E9E1F1] p-10 sm:p-14 text-center flex flex-col items-center justify-center min-h-[340px]">
+          <div className="w-14 h-14 bg-[#F7F4FC] border border-[#D8C9EF] flex items-center justify-center text-[#59358C] mb-4">
+            <Users className="w-7 h-7" />
           </div>
-          <h3 className="text-lg font-bold text-slate-900 mb-1">
+          <h3 className="font-display text-lg font-bold text-[#21172D] mb-1">
             Oxucu bazasında hələ heç bir üzv qeydiyyatdan keçməyib
           </h3>
-          <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto leading-relaxed mb-6">
+          <p className="text-xs sm:text-sm text-[#756B82] max-w-md mx-auto leading-relaxed mb-6">
             Mərkəzin tələbə və müəllim heyətini sistemə daxil edərək kitab istiqrazına başlayın.
           </p>
           <button
@@ -307,22 +290,19 @@ export default function OxucularPage() {
               setEditingReader(null);
               setIsAddModalOpen(true);
             }}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-all"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#59358C] hover:bg-[#38205C] text-[#FFFFFF] text-xs sm:text-sm font-bold transition-colors"
           >
             <Plus className="w-4 h-4" />
             <span>İlk oxucunu əlavə et</span>
           </button>
         </div>
       ) : filteredReaders.length === 0 ? (
-        /* Empty State: No results */
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-10 text-center flex flex-col items-center justify-center shadow-xs">
-          <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
-            <UserX className="w-6 h-6" />
-          </div>
-          <h4 className="text-base font-semibold text-slate-800 mb-1">
+        <div className="bg-[#FFFFFF] border border-[#E9E1F1] p-10 text-center flex flex-col items-center justify-center">
+          <UserX className="w-7 h-7 text-[#7651B5] mb-3" />
+          <h4 className="font-display text-base font-bold text-[#21172D] mb-1">
             Axtarışa uyğun oxucu tapılmadı
           </h4>
-          <p className="text-xs text-slate-500 max-w-sm mb-4">
+          <p className="text-xs text-[#756B82] max-w-sm mb-4">
             Açar sözü dəyişərək və ya tətbiq olunmuş filtrləri sıfırlayaraq yenidən yoxlayın.
           </p>
           <button
@@ -331,91 +311,74 @@ export default function OxucularPage() {
               setSelectedCategory("all");
               setSelectedStatus("all");
             }}
-            className="px-3.5 py-1.5 text-xs font-semibold text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors"
+            className="px-4 py-2 text-xs font-bold text-[#FFFFFF] bg-[#59358C] hover:bg-[#38205C]"
           >
             Filtrləri təmizlə
           </button>
         </div>
       ) : (
-        /* Data Table */
-        <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-xs">
+        <div className="bg-[#FFFFFF] border border-[#E9E1F1] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="bg-slate-50/80 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-                  <th className="py-3 px-4">Ad, Soyad və Ata Adı</th>
-                  <th className="py-3 px-4">Kateqoriya</th>
-                  <th className="py-3 px-4">Qrup / Şöbə</th>
-                  <th className="py-3 px-4">Əlaqə</th>
-                  <th className="py-3 px-4 text-center">Götürülmüş Kitab</th>
-                  <th className="py-3 px-4 text-center">Status</th>
-                  <th className="py-3 px-4 text-right">Əməliyyatlar</th>
+                <tr className="bg-[#F7F4FC] border-b border-[#E9E1F1] text-[10px] font-bold text-[#756B82] uppercase tracking-wider">
+                  <th className="py-3.5 px-4">Ad, Soyad və Ata Adı</th>
+                  <th className="py-3.5 px-4">Kateqoriya</th>
+                  <th className="py-3.5 px-4">Qrup / Şöbə</th>
+                  <th className="py-3.5 px-4">Əlaqə</th>
+                  <th className="py-3.5 px-4 text-center">Götürülmüş Kitab</th>
+                  <th className="py-3.5 px-4 text-center">Status</th>
+                  <th className="py-3.5 px-4 text-right">Əməliyyatlar</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#E9E1F1]">
                 {filteredReaders.map((reader) => {
                   const activeBooks = readerActiveBookCount[reader.id] || 0;
                   const isNearLimit = activeBooks >= reader.maxBookLimit;
 
                   return (
-                    <tr
-                      key={reader.id}
-                      className="hover:bg-slate-50/70 transition-colors group"
-                    >
-                      {/* Name */}
+                    <tr key={reader.id} className="hover:bg-[#F7F4FC]/60 transition-colors group">
                       <td className="py-3 px-4">
                         <span
                           onClick={() => setViewingReader(reader)}
-                          className="font-bold text-slate-900 group-hover:text-indigo-600 transition-colors cursor-pointer block"
+                          className="font-bold text-[#21172D] group-hover:text-[#59358C] transition-colors cursor-pointer block"
                         >
                           {reader.firstName} {reader.lastName}
                         </span>
                         {reader.fatherName && (
-                          <span className="text-[11px] text-slate-400 block">
+                          <span className="text-[11px] text-[#756B82] block">
                             {reader.fatherName}
                           </span>
                         )}
                       </td>
 
-                      {/* Category */}
                       <td className="py-3 px-4">
-                        <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                            reader.category === "Müəllim"
-                              ? "bg-purple-50 text-purple-700 border border-purple-200/60"
-                              : reader.category === "Əməkdaş"
-                              ? "bg-sky-50 text-sky-700 border border-sky-200/60"
-                              : "bg-blue-50 text-blue-700 border border-blue-200/60"
-                          }`}
-                        >
+                        <span className="px-2 py-0.5 text-[10px] font-bold bg-[#F7F4FC] text-[#59358C] border border-[#D8C9EF]">
                           {reader.category}
                         </span>
                       </td>
 
-                      {/* Department / Group */}
-                      <td className="py-3 px-4 text-slate-700 max-w-[180px] truncate">
+                      <td className="py-3 px-4 text-[#21172D] max-w-[180px] truncate">
                         {reader.department}
                       </td>
 
-                      {/* Contact */}
-                      <td className="py-3 px-4 text-slate-600">
-                        <div className="font-medium text-slate-800">{reader.phone}</div>
+                      <td className="py-3 px-4 text-[#756B82]">
+                        <div className="font-semibold text-[#21172D]">{reader.phone}</div>
                         {reader.email && (
-                          <div className="text-[10px] text-slate-400 truncate max-w-[150px]">
+                          <div className="text-[10px] text-[#756B82] truncate max-w-[150px]">
                             {reader.email}
                           </div>
                         )}
                       </td>
 
-                      {/* Borrowed Book Count / Limit */}
                       <td className="py-3 px-4 text-center">
                         <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 text-[11px] font-bold ${
                             activeBooks === 0
-                              ? "bg-slate-100 text-slate-600"
+                              ? "bg-[#F7F4FC] text-[#756B82] border border-[#E9E1F1]"
                               : isNearLimit
-                              ? "bg-amber-50 text-amber-700 border border-amber-200"
-                              : "bg-indigo-50 text-indigo-700 border border-indigo-100"
+                              ? "bg-amber-50 text-amber-800 border border-amber-200"
+                              : "bg-[#F7F4FC] text-[#59358C] border border-[#D8C9EF]"
                           }`}
                         >
                           <BookOpen className="w-3 h-3" />
@@ -423,30 +386,18 @@ export default function OxucularPage() {
                         </span>
                       </td>
 
-                      {/* Status */}
                       <td className="py-3 px-4 text-center">
                         <span
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 text-[10px] font-bold ${
                             isReaderPending(reader.status)
-                              ? "bg-amber-50 text-amber-800 border border-amber-300/80"
+                              ? "bg-amber-50 text-amber-800 border border-amber-300"
                               : isReaderActive(reader.status)
-                              ? "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
+                              ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                               : reader.status === "Borclu"
-                              ? "bg-amber-50 text-amber-700 border border-amber-200/60"
-                              : "bg-rose-50 text-rose-700 border border-rose-200/60"
+                              ? "bg-amber-50 text-amber-700 border border-amber-200"
+                              : "bg-rose-50 text-rose-700 border border-rose-200"
                           }`}
                         >
-                          <span
-                            className={`w-1.5 h-1.5 rounded-full ${
-                              isReaderPending(reader.status)
-                                ? "bg-amber-500 animate-pulse"
-                                : isReaderActive(reader.status)
-                                ? "bg-emerald-500"
-                                : reader.status === "Borclu"
-                                ? "bg-amber-500"
-                                : "bg-rose-500"
-                            }`}
-                          />
                           {isReaderPending(reader.status)
                             ? "Təsdiq gözləyir"
                             : isReaderActive(reader.status)
@@ -457,15 +408,13 @@ export default function OxucularPage() {
                         </span>
                       </td>
 
-                      {/* Actions */}
                       <td className="py-3 px-4 text-right">
                         <div className="flex items-center justify-end gap-1.5">
-                          {/* One-click Təsdiqlə / Aktiv et button - Requirement 4 */}
                           {isReaderPending(reader.status) && (
                             <button
                               onClick={() => handleApprove(reader)}
                               title="Oxucunu təsdiqlə və aktiv et"
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-95 shadow-xs transition-all whitespace-nowrap"
+                              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-[#FFFFFF] bg-emerald-600 hover:bg-emerald-700 transition-colors whitespace-nowrap"
                             >
                               <CheckCircle2 className="w-3.5 h-3.5" />
                               <span>Təsdiqlə / Aktiv et</span>
@@ -474,7 +423,7 @@ export default function OxucularPage() {
                           <button
                             onClick={() => setViewingReader(reader)}
                             title="Profilə və Tarixçəyə bax"
-                            className="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
+                            className="p-1.5 text-[#756B82] hover:text-[#59358C] hover:bg-[#F7F4FC]"
                           >
                             <Eye className="w-4 h-4" />
                           </button>
@@ -484,14 +433,14 @@ export default function OxucularPage() {
                               setIsAddModalOpen(true);
                             }}
                             title="Redaktə et"
-                            className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition-colors"
+                            className="p-1.5 text-[#756B82] hover:text-[#24123F] hover:bg-[#F7F4FC]"
                           >
                             <Edit2 className="w-4 h-4" />
                           </button>
                           <button
                             onClick={() => handleDelete(reader)}
                             title="Sil"
-                            className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                            className="p-1.5 text-[#756B82] hover:text-rose-700 hover:bg-rose-50"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -506,7 +455,6 @@ export default function OxucularPage() {
         </div>
       )}
 
-      {/* Add / Edit Reader Modal */}
       <AddReaderModal
         isOpen={isAddModalOpen}
         editReader={editingReader}
@@ -517,7 +465,6 @@ export default function OxucularPage() {
         onSuccess={fetchData}
       />
 
-      {/* View Reader Details & History Modal */}
       <ViewReaderModal
         isOpen={Boolean(viewingReader)}
         reader={viewingReader}

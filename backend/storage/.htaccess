@@ -1,0 +1,9 @@
+# Prevent any direct HTTP access or PHP execution inside storage
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
+php_flag engine off

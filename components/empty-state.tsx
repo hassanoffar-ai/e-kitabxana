@@ -1,5 +1,5 @@
 import React from "react";
-import { Sparkles, ArrowRight, Clock } from "lucide-react";
+import { BookOpen } from "lucide-react";
 
 interface EmptyStateProps {
   title: string;
@@ -9,49 +9,41 @@ interface EmptyStateProps {
 
 export function EmptyState({
   title,
-  description = "Bu bölmə üzərində təkmilləşdirmə işləri aparılır. Tezliklə tam funksionallıqla istifadəyə veriləcəkdir.",
+  description = "Bu bölmədə hazırda göstəriləcək qeyd mövcud deyil.",
   category,
 }: EmptyStateProps) {
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-slate-200">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-3 border-b border-[#E9E1F1]">
         <div>
           {category && (
-            <span className="text-xs font-semibold uppercase tracking-wider text-indigo-600 mb-1 inline-block">
+            <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#7651B5] mb-1 inline-block">
               {category}
             </span>
           )}
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#21172D]">
             {title}
           </h1>
         </div>
-        <div className="inline-flex items-center gap-2 self-start sm:self-auto px-3 py-1.5 rounded-lg bg-indigo-50 border border-indigo-100 text-indigo-700 text-xs font-medium">
-          <Clock className="w-3.5 h-3.5" />
-          <span>Hazırlıq mərhələsində</span>
-        </div>
       </div>
 
-      {/* Empty State Container */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-8 sm:p-14 text-center flex flex-col items-center justify-center min-h-[380px]">
-        <div className="w-16 h-16 rounded-2xl bg-indigo-50 border border-indigo-100/80 flex items-center justify-center text-indigo-600 shadow-sm mb-5 transition-transform hover:scale-105 duration-200">
-          <Sparkles className="w-8 h-8" />
+      <div className="bg-[#FFFFFF] border border-[#E9E1F1] p-8 sm:p-14 text-center flex flex-col items-center justify-center min-h-[340px]">
+        <div className="w-14 h-14 bg-[#F7F4FC] border border-[#D8C9EF] flex items-center justify-center text-[#59358C] mb-5">
+          <BookOpen className="w-7 h-7" />
         </div>
 
-        <h2 className="text-xl font-semibold text-slate-800 mb-2">
-          Bu bölmə tezliklə qurulacaq
+        <h2 className="font-display text-xl font-bold text-[#21172D] mb-2">
+          {title}
         </h2>
 
-        <p className="text-sm text-slate-500 max-w-md mx-auto leading-relaxed mb-6">
+        <p className="text-sm text-[#756B82] max-w-md mx-auto leading-relaxed">
           {description}
         </p>
 
-        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-600 text-xs font-medium">
-          <span className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse" />
-          Peşə Kitabxanası Modulu Aktivləşdirilməsi Gözlənilir
+        <div className="mt-6 inline-flex items-center gap-2 px-4 py-2 bg-[#F7F4FC] border border-[#E9E1F1] text-[#59358C] text-xs font-semibold">
+          <span>E-KİTABXANA</span>
         </div>
       </div>
     </div>
   );
 }
-

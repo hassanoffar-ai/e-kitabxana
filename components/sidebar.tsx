@@ -3,7 +3,8 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useAuth } from "@/lib/firebase/auth-context";
+import { useAuth } from "@/lib/auth-context";
+import { BrandLogo } from "./brand-logo";
 import {
   LayoutDashboard,
   BookOpen,
@@ -14,12 +15,10 @@ import {
   BarChart3,
   ChevronLeft,
   ChevronRight,
-  Library,
   Search,
   BookmarkCheck,
   ClipboardCheck,
   Laptop,
-  Sparkles,
   X,
 } from "lucide-react";
 
@@ -102,10 +101,9 @@ export function Sidebar({
 }: SidebarProps) {
   const pathname = usePathname();
   const { role } = useAuth();
-  const isAdmin = role === "admin" || (role as string) === "librarian";
+  const isStaff = role === "admin" || role === "librarian" || role === "readonly";
 
-  // Hide all Admin sidebar/navigation links from 'reader' accounts
-  if (!isAdmin) {
+  if (!isStaff) {
     return null;
   }
 
@@ -114,62 +112,60 @@ export function Sidebar({
       {/* Mobile Backdrop */}
       {isMobileOpen && (
         <div
-          className="fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-sm lg:hidden transition-opacity"
+          className="fixed inset-0 z-40 bg-[#24123F]/75 backdrop-blur-xs lg:hidden transition-opacity"
           onClick={() => setIsMobileOpen(false)}
         />
       )}
 
-      {/* Sidebar Container */}
+      {/* Deep Purple Sidebar Container */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 flex flex-col bg-[#0F172A] border-r border-slate-800 transition-all duration-300 ease-in-out ${
+        className={`fixed top-0 bottom-0 left-0 z-50 flex flex-col bg-[#24123F] border-r border-[#38205C] transition-all duration-300 ease-in-out ${
           isMobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         } ${isCollapsed ? "lg:w-20" : "lg:w-64"} w-64 select-none`}
       >
-        {/* Sidebar Header / Logo */}
-        <div className="h-16 flex items-center justify-between px-4 border-b border-slate-800/80">
+        {/* Sidebar Header / Brand */}
+        <div className="h-16 flex items-center justify-between px-4 border-b border-[#38205C]">
           <Link
             href="/dashboard"
-            className="flex items-center gap-3 overflow-hidden focus:outline-none group"
+            className="flex items-center overflow-hidden focus:outline-none"
           >
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-700 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-indigo-950/50 flex-shrink-0 group-hover:scale-105 transition-transform">
-              <Library className="w-5 h-5" />
-            </div>
-
-            {(!isCollapsed || isMobileOpen) && (
-              <div className="flex flex-col text-left transition-opacity duration-200">
-                <span className="text-sm font-bold tracking-tight text-white font-sans leading-tight">
-                  Peşə Kitabxanası
-                </span>
-                <span className="text-[10px] text-slate-400 font-medium leading-tight">
-                  Lənkəran DPTM
-                </span>
-              </div>
-            )}
+            <BrandLogo
+              variant="light"
+              size="sm"
+              showMarkOnly={isCollapsed && !isMobileOpen}
+              subtitle={isCollapsed && !isMobileOpen ? undefined : "İdarəetmə Paneli"}
+            />
           </Link>
 
-          {/* Close button for mobile */}
           <button
             onClick={() => setIsMobileOpen(false)}
-            className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            className="lg:hidden p-1.5 text-[#D8C9EF] hover:text-[#FFFFFF] hover:bg-[#38205C] transition-colors"
             aria-label="Menyunu bağla"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
+        {/* Separate Institution Label */}
+        {(!isCollapsed || isMobileOpen) && (
+          <div className="px-4 py-2.5 bg-[#38205C]/50 border-b border-[#38205C] text-[10px] font-medium text-[#D8C9EF] leading-snug">
+            Lənkəran Dövlət Peşə Təhsil Mərkəzi
+          </div>
+        )}
+
         {/* Navigation List */}
-        <div className="flex-1 overflow-y-auto px-3 py-4 space-y-1.5">
-          <div className="px-3 pb-2">
-            {(!isCollapsed || isMobileOpen) ? (
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                Əsas Menyu
+        <div className="flex-1 overflow-y-auto px-2.5 py-4 space-y-1.5">
+          <div className="px-2.5 pb-1.5">
+            {!isCollapsed || isMobileOpen ? (
+              <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#A88BD7]">
+                Əsas Bölmələr
               </span>
             ) : (
-              <div className="h-px bg-slate-800 my-2" />
+              <div className="h-px bg-[#38205C] my-2" />
             )}
           </div>
 
-          <nav className="space-y-1">
+          <nav className="space-y-0.5">
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive =
@@ -182,15 +178,15 @@ export function Sidebar({
                   href={item.href}
                   onClick={() => setIsMobileOpen(false)}
                   title={isCollapsed ? item.label : undefined}
-                  className={`group relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${
+                  className={`group relative flex items-center gap-3 px-3 py-2.5 text-xs font-semibold transition-colors ${
                     isActive
-                      ? "bg-indigo-600 text-white shadow-sm shadow-indigo-900/50"
-                      : "text-slate-400 hover:text-slate-100 hover:bg-slate-800/70"
-                  } ${isCollapsed && !isMobileOpen ? "justify-center" : ""}`}
+                      ? "bg-[#38205C] text-[#FFFFFF] border-l-2 border-[#D8C9EF]"
+                      : "text-[#D8C9EF]/80 hover:text-[#FFFFFF] hover:bg-[#38205C]/60 border-l-2 border-transparent"
+                  } ${isCollapsed && !isMobileOpen ? "justify-center px-0 border-l-0" : ""}`}
                 >
                   <Icon
-                    className={`w-5 h-5 flex-shrink-0 transition-transform group-hover:scale-110 duration-200 ${
-                      isActive ? "text-white" : "text-slate-400 group-hover:text-slate-200"
+                    className={`w-4 h-4 flex-shrink-0 transition-colors ${
+                      isActive ? "text-[#D8C9EF]" : "text-[#A88BD7] group-hover:text-[#FFFFFF]"
                     }`}
                   />
 
@@ -198,14 +194,8 @@ export function Sidebar({
                     <span className="truncate">{item.label}</span>
                   )}
 
-                  {/* Active subtle pill indicator for expanded */}
-                  {isActive && (!isCollapsed || isMobileOpen) && (
-                    <span className="ml-auto w-1.5 h-1.5 rounded-full bg-indigo-200" />
-                  )}
-
-                  {/* Tooltip for collapsed mode on hover */}
                   {isCollapsed && !isMobileOpen && (
-                    <div className="absolute left-full ml-3 px-2.5 py-1 bg-slate-800 text-slate-100 text-xs font-medium rounded-md shadow-lg pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-50 whitespace-nowrap border border-slate-700">
+                    <div className="absolute left-full ml-3 px-2.5 py-1 bg-[#24123F] text-[#FFFFFF] text-xs font-semibold shadow-lg pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-50 whitespace-nowrap border border-[#59358C]">
                       {item.label}
                     </div>
                   )}
@@ -215,12 +205,11 @@ export function Sidebar({
           </nav>
         </div>
 
-        {/* Sidebar Footer / Collapse Toggle */}
-        <div className="p-3 border-t border-slate-800/80">
-          {/* Desktop Collapse Button */}
+        {/* Collapse Toggle */}
+        <div className="p-3 border-t border-[#38205C]">
           <button
             onClick={() => setIsCollapsed(!isCollapsed)}
-            className="hidden lg:flex w-full items-center justify-center gap-2 px-3 py-2 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-slate-800/70 transition-colors text-xs font-medium"
+            className="hidden lg:flex w-full items-center justify-center gap-2 px-3 py-2 text-[#D8C9EF] hover:text-[#FFFFFF] hover:bg-[#38205C] transition-colors text-xs font-medium"
             title={isCollapsed ? "Menyunu genişləndir" : "Menyunu yığcamlaşdır"}
           >
             {isCollapsed ? (
@@ -237,4 +226,3 @@ export function Sidebar({
     </>
   );
 }
-

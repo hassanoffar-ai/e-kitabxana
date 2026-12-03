@@ -31,14 +31,12 @@ export function DeleteBookDialog({ isOpen, book, onClose, onSuccess }: DeleteBoo
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-[#24123F]/75 backdrop-blur-xs transition-opacity"
         onClick={onClose}
       />
 
-      {/* Modal Dialog */}
-      <div className="relative w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-2xl p-6 z-10 animate-in fade-in zoom-in-95 duration-200">
+      <div className="relative w-full max-w-md bg-[#FFFFFF] border border-[#E9E1F1] shadow-2xl p-6 z-10 animate-soft-scale">
         <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mb-4">
           <AlertTriangle className="w-6 h-6" />
         </div>

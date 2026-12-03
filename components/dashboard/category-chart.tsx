@@ -16,13 +16,13 @@ interface CategoryChartProps {
   data: CategoryDistribution[];
 }
 
-const DEFAULT_COLORS = [
-  "#4F46E5", // Indigo (Texniki)
-  "#0EA5E9", // Sky (Dərslik)
-  "#10B981", // Emerald (Bədii)
-  "#F59E0B", // Amber (Elmi)
-  "#8B5CF6", // Violet (Tarixi)
-  "#64748B", // Slate (Digər)
+const VIOLET_SERIES = [
+  "#24123F",
+  "#59358C",
+  "#7651B5",
+  "#A88BD7",
+  "#D8C9EF",
+  "#38205C",
 ];
 
 export function CategoryChart({ data }: CategoryChartProps) {
@@ -35,36 +35,32 @@ export function CategoryChart({ data }: CategoryChartProps) {
   const hasData = data && data.length > 0 && data.some((item) => item.count > 0);
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-xs flex flex-col justify-between">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-6">
-        <div>
-          <h2 className="text-base font-bold text-slate-800">
-            Fondun Sahələr Üzrə Bölgüsü
-          </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Kitabların ixtisas və kateqoriyalara görə proporsiyası
-          </p>
-        </div>
+    <div className="bg-[#FFFFFF] border border-[#E9E1F1] p-5 sm:p-6 flex flex-col justify-between h-full">
+      <div className="mb-6 pb-3 border-b border-[#E9E1F1]">
+        <h2 className="font-display text-base font-bold text-[#21172D]">
+          Fondun Sahələr Üzrə Bölgüsü
+        </h2>
+        <p className="text-xs text-[#756B82] mt-0.5">
+          Kitabların ixtisas və kateqoriyalara görə proporsiyası
+        </p>
       </div>
 
-      {/* Donut Chart or Graceful Empty State */}
       <div className="h-64 sm:h-72 w-full flex items-center justify-center">
         {!isMounted ? (
-          <div className="text-xs text-slate-400">Yüklənir...</div>
+          <div className="text-xs text-[#756B82]">Yüklənir...</div>
         ) : !hasData ? (
-          <div className="text-center p-6 flex flex-col items-center justify-center h-full w-full rounded-xl bg-slate-50/70 border border-dashed border-slate-200">
-            <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400 mb-3 shadow-2xs">
-              <PieChartIcon className="w-6 h-6 text-slate-400" />
+          <div className="text-center p-6 flex flex-col items-center justify-center h-full w-full bg-[#F7F4FC] border border-dashed border-[#D8C9EF]">
+            <div className="w-11 h-11 bg-[#FFFFFF] border border-[#E9E1F1] flex items-center justify-center text-[#7651B5] mb-3">
+              <PieChartIcon className="w-5 h-5" />
             </div>
-            <h4 className="text-sm font-semibold text-slate-700 mb-1">
-              Hələlik dövriyyə statistikası formalaşmayıb
+            <h4 className="text-sm font-bold text-[#21172D] mb-1">
+              Sahə bölgüsü hələ formalaşmayıb
             </h4>
-            <p className="text-xs text-slate-400 max-w-sm leading-relaxed">
-              Fondun sahələr üzrə (Texniki, Bədii, Dərslik və s.) bölgüsü sistemə kitab nüsxələri daxil edildikcə burada əks olunacaq.
+            <p className="text-xs text-[#756B82] max-w-sm leading-relaxed">
+              Sistemə kitab nüsxələri daxil edildikcə kateqoriyalar üzrə paylanma burada göstəriləcək.
             </p>
-            <div className="mt-4 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-200/60 text-slate-600 text-[11px] font-medium">
-              <Info className="w-3 h-3 text-slate-500" />
+            <div className="mt-4 inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#FFFFFF] border border-[#E9E1F1] text-[#59358C] text-[11px] font-semibold">
+              <Info className="w-3 h-3" />
               Kateqoriya qeydiyyatı gözlənilir
             </div>
           </div>
@@ -75,17 +71,17 @@ export function CategoryChart({ data }: CategoryChartProps) {
                 data={data}
                 cx="50%"
                 cy="50%"
-                innerRadius={60}
-                outerRadius={85}
-                paddingAngle={4}
+                innerRadius={58}
+                outerRadius={84}
+                paddingAngle={3}
                 dataKey="count"
                 nameKey="name"
               >
-                {data.map((entry, index) => (
+                {data.map((_, index) => (
                   <Cell
                     key={`cell-${index}`}
-                    fill={entry.color || DEFAULT_COLORS[index % DEFAULT_COLORS.length]}
-                    stroke="#ffffff"
+                    fill={VIOLET_SERIES[index % VIOLET_SERIES.length]}
+                    stroke="#FFFFFF"
                     strokeWidth={2}
                   />
                 ))}
@@ -96,18 +92,17 @@ export function CategoryChart({ data }: CategoryChartProps) {
                   String(name),
                 ]}
                 contentStyle={{
-                  backgroundColor: "#0F172A",
-                  borderColor: "#1E293B",
-                  borderRadius: "12px",
-                  color: "#fff",
+                  backgroundColor: "#24123F",
+                  borderColor: "#38205C",
+                  borderRadius: "2px",
+                  color: "#FFFFFF",
                   fontSize: "12px",
-                  boxShadow: "0 10px 15px -3px rgba(0, 0, 0, 0.3)",
                 }}
               />
               <Legend
                 verticalAlign="bottom"
                 height={36}
-                iconType="circle"
+                iconType="square"
                 wrapperStyle={{ fontSize: "11px", paddingTop: "10px" }}
               />
             </PieChart>
@@ -117,4 +112,3 @@ export function CategoryChart({ data }: CategoryChartProps) {
     </div>
   );
 }
-

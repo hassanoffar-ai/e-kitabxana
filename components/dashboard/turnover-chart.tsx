@@ -28,46 +28,44 @@ export function TurnoverChart({ data }: TurnoverChartProps) {
   const hasData = data && data.length > 0 && data.some((d) => d.borrowed > 0 || d.returned > 0);
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-xs flex flex-col justify-between">
-      {/* Chart Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-6">
+    <div className="bg-[#FFFFFF] border border-[#E9E1F1] p-5 sm:p-6 flex flex-col justify-between h-full">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-6 pb-3 border-b border-[#E9E1F1]">
         <div>
-          <h2 className="text-base font-bold text-slate-800 flex items-center gap-2">
+          <h2 className="font-display text-base font-bold text-[#21172D]">
             Kitab Dövriyyəsi Dinamikası
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-[#756B82] mt-0.5">
             Aylıq kitab verilməsi və qaytarılması göstəriciləri
           </p>
         </div>
-        <div className="flex items-center gap-3 text-xs">
-          <span className="inline-flex items-center gap-1.5 text-slate-600">
-            <span className="w-2.5 h-2.5 rounded-sm bg-indigo-600" />
+        <div className="flex items-center gap-4 text-xs">
+          <span className="inline-flex items-center gap-1.5 text-[#21172D] font-medium">
+            <span className="w-2.5 h-2.5 bg-[#59358C]" />
             Verilən
           </span>
-          <span className="inline-flex items-center gap-1.5 text-slate-600">
-            <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500" />
+          <span className="inline-flex items-center gap-1.5 text-[#21172D] font-medium">
+            <span className="w-2.5 h-2.5 bg-[#A88BD7]" />
             Qaytarılan
           </span>
         </div>
       </div>
 
-      {/* Chart Body or Graceful Empty State */}
       <div className="h-64 sm:h-72 w-full flex items-center justify-center">
         {!isMounted ? (
-          <div className="text-xs text-slate-400">Yüklənir...</div>
+          <div className="text-xs text-[#756B82]">Yüklənir...</div>
         ) : !hasData ? (
-          <div className="text-center p-6 flex flex-col items-center justify-center h-full w-full rounded-xl bg-slate-50/70 border border-dashed border-slate-200">
-            <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400 mb-3 shadow-2xs">
-              <BarChart3 className="w-6 h-6 text-slate-400" />
+          <div className="text-center p-6 flex flex-col items-center justify-center h-full w-full bg-[#F7F4FC] border border-dashed border-[#D8C9EF]">
+            <div className="w-11 h-11 bg-[#FFFFFF] border border-[#E9E1F1] flex items-center justify-center text-[#7651B5] mb-3">
+              <BarChart3 className="w-5 h-5" />
             </div>
-            <h4 className="text-sm font-semibold text-slate-700 mb-1">
+            <h4 className="text-sm font-bold text-[#21172D] mb-1">
               Hələlik dövriyyə statistikası formalaşmayıb
             </h4>
-            <p className="text-xs text-slate-400 max-w-sm leading-relaxed">
-              Kitabxanaçılar tərəfindən kitab verilməsi və ya qaytarılması əməliyyatları icra edildikcə aylıq dinamika qrafikdə əks olunacaq.
+            <p className="text-xs text-[#756B82] max-w-sm leading-relaxed">
+              Kitab verilməsi və ya qaytarılması əməliyyatları icra edildikcə aylıq dinamika burada əks olunacaq.
             </p>
-            <div className="mt-4 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-200/60 text-slate-600 text-[11px] font-medium">
-              <Info className="w-3 h-3 text-slate-500" />
+            <div className="mt-4 inline-flex items-center gap-1.5 px-2.5 py-1 bg-[#FFFFFF] border border-[#E9E1F1] text-[#59358C] text-[11px] font-semibold">
+              <Info className="w-3 h-3" />
               0 dövriyyə qeydi
             </div>
           </div>
@@ -78,16 +76,16 @@ export function TurnoverChart({ data }: TurnoverChartProps) {
               margin={{ top: 10, right: 10, left: -15, bottom: 0 }}
               barGap={4}
             >
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E9E1F1" />
               <XAxis
                 dataKey="period"
-                stroke="#94a3b8"
+                stroke="#756B82"
                 fontSize={11}
                 tickLine={false}
                 axisLine={false}
               />
               <YAxis
-                stroke="#94a3b8"
+                stroke="#756B82"
                 fontSize={11}
                 tickLine={false}
                 axisLine={false}
@@ -95,28 +93,27 @@ export function TurnoverChart({ data }: TurnoverChartProps) {
               />
               <Tooltip
                 contentStyle={{
-                  backgroundColor: "#0F172A",
-                  borderColor: "#1E293B",
-                  borderRadius: "12px",
-                  color: "#fff",
+                  backgroundColor: "#24123F",
+                  borderColor: "#38205C",
+                  borderRadius: "2px",
+                  color: "#FFFFFF",
                   fontSize: "12px",
-                  boxShadow: "0 10px 15px -3px rgba(0, 0, 0, 0.3)",
                 }}
-                itemStyle={{ color: "#fff", padding: "2px 0" }}
-                labelStyle={{ fontWeight: "bold", color: "#94a3b8", marginBottom: "4px" }}
+                itemStyle={{ color: "#FFFFFF", padding: "2px 0" }}
+                labelStyle={{ fontWeight: "bold", color: "#D8C9EF", marginBottom: "4px" }}
               />
-              <Legend verticalAlign="bottom" height={36} iconType="circle" />
+              <Legend verticalAlign="bottom" height={36} iconType="square" />
               <Bar
                 name="Verilən kitablar"
                 dataKey="borrowed"
-                fill="#4F46E5"
-                radius={[4, 4, 0, 0]}
+                fill="#59358C"
+                radius={[2, 2, 0, 0]}
               />
               <Bar
                 name="Qaytarılan kitablar"
                 dataKey="returned"
-                fill="#10B981"
-                radius={[4, 4, 0, 0]}
+                fill="#A88BD7"
+                radius={[2, 2, 0, 0]}
               />
             </BarChart>
           </ResponsiveContainer>
@@ -125,4 +122,3 @@ export function TurnoverChart({ data }: TurnoverChartProps) {
     </div>
   );
 }
-

@@ -2,18 +2,18 @@
 
 import React, { useState, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { useAuth } from "@/lib/firebase/auth-context";
+import { useAuth } from "@/lib/auth-context";
 import { Sidebar } from "./sidebar";
 import { Topbar } from "./topbar";
+import { AiAssistantWidget } from "./assistant/ai-assistant-widget";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, role, isLoading } = useAuth();
+  const { user, role, isStaff, isLoading } = useAuth();
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
 
-  // Dedicated full-page layouts (reader login, registration, admin login, reader portal & subpages)
   const isDedicatedPage =
     pathname === "/" ||
     pathname === "/register" ||
@@ -26,41 +26,42 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     pathname?.startsWith("/reader/") ||
     pathname?.startsWith("/auth");
 
-  const hasLocalAdmin = typeof window !== "undefined" && localStorage.getItem("libra_admin_session") === "true";
-  const isAuthAdmin = Boolean(user) || role === "admin" || (role as string) === "librarian" || hasLocalAdmin;
+  const isAuthStaff =
+    Boolean(user) &&
+    (isStaff || role === "admin" || role === "librarian" || role === "readonly");
 
-  // Strict Client-Side Route Guard for Admin Management Pages
   useEffect(() => {
     if (!isDedicatedPage && !isLoading) {
-      if (!isAuthAdmin) {
-        // Unauthenticated -> redirect strictly to /admin (NEVER to /portal or /auth/login)
+      if (!isAuthStaff) {
         router.replace(`/admin?redirect=${encodeURIComponent(pathname || "/dashboard")}`);
       }
     }
-  }, [isAuthAdmin, isLoading, isDedicatedPage, pathname, router]);
+  }, [isAuthStaff, isLoading, isDedicatedPage, pathname, router]);
 
   if (isDedicatedPage) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] text-slate-800 antialiased selection:bg-indigo-500 selection:text-white">
+      <div className="min-h-screen bg-[#F7F4FC] text-[#21172D] antialiased">
         {children}
       </div>
     );
   }
 
-  // If loading or unauthorized on an admin page, show secure guard loading/blocking state
-  // Never leak or flash admin sidebar/content to unauthorized users
-  if (isLoading || !isAuthAdmin) {
+  if (isLoading || !isAuthStaff) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center p-6 text-center">
-        <div className="w-10 h-10 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mb-4" />
-        <h3 className="text-sm font-bold text-slate-800">Təhlükəsizlik yoxlanılır...</h3>
-        <p className="text-xs text-slate-500 mt-1">İcazələr yoxlanılır və idarəetmə panelinə yönləndirilirsiniz.</p>
+      <div className="min-h-screen bg-[#F7F4FC] flex flex-col items-center justify-center p-6 text-center">
+        <div className="w-9 h-9 border-2 border-[#7651B5] border-t-transparent rounded-full animate-spin mb-4" />
+        <h3 className="font-display text-sm font-bold text-[#21172D]">
+          E-KİTABXANA • İcazələr yoxlanılır
+        </h3>
+        <p className="text-xs text-[#756B82] mt-1">
+          İdarəetmə panelinə yönləndirilirsiniz...
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex text-slate-800 antialiased print:bg-white print:min-h-0">
+    <div className="min-h-screen bg-[#F7F4FC] flex text-[#21172D] antialiased print:bg-white print:min-h-0">
       {/* Sidebar Navigation */}
       <div className="print:hidden">
         <Sidebar
@@ -87,7 +88,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {children}
         </main>
       </div>
+
+      {/* E-KİTABXANA Fond Köməkçisi */}
+      <AiAssistantWidget portal="admin" />
     </div>
   );
 }
-

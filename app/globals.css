@@ -3,35 +3,105 @@
 @tailwind utilities;
 
 :root {
-  --sidebar-bg: #0F172A;
-  --main-bg: #F8FAFC;
+  --brand-deep: #24123F;
+  --brand-dark: #38205C;
+  --brand-royal: #59358C;
+  --brand-primary: #7651B5;
+  --brand-soft: #A88BD7;
+  --brand-lavender: #D8C9EF;
+  --brand-bg: #F7F4FC;
+  --brand-white: #FFFFFF;
+  --brand-text: #21172D;
+  --brand-muted: #756B82;
+  --brand-border: #E9E1F1;
+  --sidebar-bg: #24123F;
+  --main-bg: #F7F4FC;
 }
 
-body {
-  background-color: var(--main-bg);
-  color: #0F172A;
-  margin: 0;
-  padding: 0;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color: var(--brand-text);
+    background-color: var(--brand-bg);
+  }
+
+  body {
+    background-color: var(--brand-bg);
+    color: var(--brand-text);
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    font-feature-settings: "kern" 1, "liga" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: #59358C;
+    color: #FFFFFF;
+  }
 }
 
-/* Custom scrollbars */
+@layer utilities {
+  .editorial-hairline {
+    border-color: var(--brand-border);
+  }
+
+  .editorial-surface {
+    background-color: #FFFFFF;
+    border: 1px solid #E9E1F1;
+  }
+
+  .editorial-link {
+    position: relative;
+    transition: color 0.2s ease;
+  }
+
+  .editorial-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -2px;
+    width: 100%;
+    height: 1px;
+    background-color: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .editorial-link:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+/* Custom scrollbars in subtle lavender/violet */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: #F7F4FC;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #D8C9EF;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #A88BD7;
 }
 
+/* Accessibility: respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

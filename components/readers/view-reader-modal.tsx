@@ -50,18 +50,15 @@ export function ViewReaderModal({ isOpen, onClose, reader, onEdit }: ViewReaderM
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-      {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-[#24123F]/75 backdrop-blur-xs transition-opacity"
         onClick={onClose}
       />
 
-      {/* Modal Dialog */}
-      <div className="relative w-full max-w-2xl bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-200 my-8 max-h-[90vh] flex flex-col">
-        {/* Header */}
-        <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between flex-shrink-0">
+      <div className="relative w-full max-w-2xl bg-[#FFFFFF] border border-[#E9E1F1] shadow-2xl overflow-hidden z-10 animate-soft-scale my-8 max-h-[90vh] flex flex-col">
+        <div className="px-6 py-4 bg-[#24123F] text-[#FFFFFF] flex items-center justify-between flex-shrink-0 border-b border-[#38205C]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm flex-shrink-0 font-bold">
+            <div className="w-10 h-10 bg-[#59358C] border border-[#A88BD7]/40 flex items-center justify-center text-[#FFFFFF] flex-shrink-0 font-bold">
               {reader.firstName.charAt(0)}{reader.lastName.charAt(0)}
             </div>
             <div>
@@ -303,7 +300,7 @@ export function ViewReaderModal({ isOpen, onClose, reader, onEdit }: ViewReaderM
         <div className="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between flex-shrink-0">
           <Link
             href={`/verilme?readerId=${reader.id}`}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-2xs transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-[#FFFFFF] bg-[#59358C] hover:bg-[#38205C] transition-colors"
           >
             <ArrowUpRight className="w-3.5 h-3.5" />
             <span>Bu Oxucuya Kitab Ver</span>

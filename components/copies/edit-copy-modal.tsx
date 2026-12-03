@@ -63,32 +63,29 @@ export function EditCopyModal({ isOpen, copy, onClose, onSuccess }: EditCopyModa
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-[#24123F]/75 backdrop-blur-xs transition-opacity"
         onClick={onClose}
       />
 
-      {/* Modal Dialog */}
-      <div className="relative w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-200">
-        {/* Header */}
-        <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+      <div className="relative w-full max-w-md bg-[#FFFFFF] border border-[#E9E1F1] shadow-2xl overflow-hidden z-10 animate-soft-scale">
+        <div className="px-6 py-4 bg-[#24123F] text-[#FFFFFF] flex items-center justify-between border-b border-[#38205C]">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white shadow-sm font-mono font-bold text-xs">
+            <div className="w-8 h-8 bg-[#59358C] flex items-center justify-center text-[#FFFFFF] font-mono font-bold text-xs">
               INV
             </div>
             <div>
-              <h3 className="text-base font-bold text-white">
+              <h3 className="font-display text-base font-bold text-[#FFFFFF]">
                 Nüsxəni Redaktə Et
               </h3>
-              <p className="text-xs text-slate-400 font-mono">
+              <p className="text-xs text-[#D8C9EF] font-mono">
                 {copy.inventoryNumber}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            className="p-1.5 text-[#D8C9EF] hover:text-[#FFFFFF] hover:bg-[#38205C] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -184,7 +181,7 @@ export function EditCopyModal({ isOpen, copy, onClose, onSuccess }: EditCopyModa
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 rounded-xl shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500/30 disabled:opacity-50"
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-[#FFFFFF] bg-[#59358C] hover:bg-[#38205C] transition-colors disabled:opacity-50"
               >
                 {isSubmitting ? "Yenilənir..." : "Yadda Saxla"}
               </button>

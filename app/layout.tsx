@@ -1,18 +1,19 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AppShell } from "@/components/app-shell";
-import { AuthProvider } from "@/lib/firebase/auth-context";
+import { AuthProvider } from "@/lib/auth-context";
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
+  themeColor: "#24123F",
 };
 
 export const metadata: Metadata = {
-  title: "Peşə Kitabxanası - Lənkəran Dövlət Peşə Təhsil Mərkəzi",
+  title: "E-KİTABXANA",
   description:
-    "Lənkəran Dövlət Peşə Təhsil Mərkəzi üçün Peşə Kitabxanası İdarəetmə Sistemi",
+    "E-KİTABXANA — Lənkəran Dövlət Peşə Təhsil Mərkəzinin elektron kitabxana və kitab fondu idarəetmə platforması",
 };
 
 export default function RootLayout({
@@ -22,7 +23,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="az">
-      <body>
+      <body className="bg-[#F7F4FC] text-[#21172D] antialiased">
         <AuthProvider>
           <AppShell>{children}</AppShell>
         </AuthProvider>
@@ -30,4 +31,3 @@ export default function RootLayout({
     </html>
   );
 }
-

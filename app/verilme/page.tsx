@@ -6,8 +6,6 @@ import { useSearchParams } from "next/navigation";
 import {
   ArrowUpRight,
   Search,
-  User,
-  BookOpen,
   MapPin,
   Calendar,
   Clock,
@@ -16,9 +14,7 @@ import {
   AlertCircle,
   GraduationCap,
   Briefcase,
-  Layers,
   X,
-  Sparkles,
 } from "lucide-react";
 import {
   Reader,
@@ -30,17 +26,14 @@ import {
   isReaderPending,
   isReaderActive,
 } from "@/services/circulation-service";
-import {
-  BookCopy,
-  getCopies,
-} from "@/services/books-service";
+import { BookCopy, getCopies } from "@/services/books-service";
 
 type DurationMode = "days" | "months" | "academic_year" | "custom";
 
 function getAcademicYearTargetYear(): number {
   const now = new Date();
   const currentYear = now.getFullYear();
-  const currentMonth = now.getMonth(); // 0-indexed: 0 = Jan, 5 = June, 6 = July
+  const currentMonth = now.getMonth();
   return currentMonth >= 6 ? currentYear + 1 : currentYear;
 }
 
@@ -52,7 +45,7 @@ function formatDueDatePreview(dateStr: string): string {
   if (!dateStr) return "Tarix seçilməyib";
   const parts = dateStr.split("-");
   if (parts.length !== 3) return dateStr;
-  const formattedDate = `${parts[2]}.${parts[1]}.${parts[0]}`; // GG.AA.İİİİ
+  const formattedDate = `${parts[2]}.${parts[1]}.${parts[0]}`;
 
   const target = new Date(dateStr + "T00:00:00");
   const today = new Date();
@@ -77,23 +70,19 @@ function VerilmeContent() {
   const preselectedReaderId = searchParams.get("readerId");
   const preselectedCopyId = searchParams.get("copyId");
 
-  // Data sources
   const [readers, setReaders] = useState<Reader[]>([]);
   const [copies, setCopies] = useState<BookCopy[]>([]);
   const [loans, setLoans] = useState<Loan[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [, setIsLoading] = useState(true);
 
-  // Selection states
   const [selectedReader, setSelectedReader] = useState<Reader | null>(null);
   const [selectedCopy, setSelectedCopy] = useState<BookCopy | null>(null);
 
-  // Reader Academic / Staff details (Requirements 1 & 2)
   const [readerType, setReaderType] = useState<"Tələbə" | "Müəllim">("Tələbə");
   const [specialty, setSpecialty] = useState<string>("");
   const [courseYear, setCourseYear] = useState<string>("1-ci kurs");
   const [position, setPosition] = useState<string>("");
 
-  // Pre-fill when selectedReader changes
   useEffect(() => {
     if (selectedReader) {
       const type: "Tələbə" | "Müəllim" =
@@ -118,18 +107,15 @@ function VerilmeContent() {
     }
   }, [selectedReader]);
 
-  // Search queries
   const [readerQuery, setReaderQuery] = useState("");
   const [copyQuery, setCopyQuery] = useState("");
 
-  // Flexible Loan Duration configuration (Requirement 2)
   const [durationMode, setDurationMode] = useState<DurationMode>("days");
   const [durationDays, setDurationDays] = useState<number>(14);
   const [durationMonths, setDurationMonths] = useState<number>(1);
   const [customDueDate, setCustomDueDate] = useState<string>("");
   const [notes, setNotes] = useState("");
 
-  // Submission & feedback
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -146,7 +132,6 @@ function VerilmeContent() {
       setCopies(cData);
       setLoans(lData);
 
-      // Handle preselected queries from URL if any
       if (preselectedReaderId) {
         const found = rData.find((r) => r.id === preselectedReaderId);
         if (found) setSelectedReader(found);
@@ -164,14 +149,11 @@ function VerilmeContent() {
 
   useEffect(() => {
     fetchData();
-
-    // Default custom date to 14 days from now
     const d = new Date();
     d.setDate(d.getDate() + 14);
     setCustomDueDate(d.toISOString().split("T")[0]);
   }, []);
 
-  // Calculate reader loan stats
   const readerActiveLoans = useMemo(() => {
     if (!selectedReader) return [];
     return loans.filter(
@@ -192,31 +174,33 @@ function VerilmeContent() {
     return loans.filter((l) => l.status === "Aktiv" || l.status === "Gecikib");
   }, [loans]);
 
-  // Reader search filter
   const searchResultsReaders = useMemo(() => {
     const q = readerQuery.toLowerCase().trim();
     if (!q) return [];
-    return readers.filter((r) => {
-      const fullName = `${r.firstName} ${r.lastName} ${r.fatherName || ""}`.toLowerCase();
-      return (
-        fullName.includes(q) ||
-        r.ticketNumber.toLowerCase().includes(q) ||
-        r.department.toLowerCase().includes(q)
-      );
-    }).slice(0, 5);
+    return readers
+      .filter((r) => {
+        const fullName = `${r.firstName} ${r.lastName} ${r.fatherName || ""}`.toLowerCase();
+        return (
+          fullName.includes(q) ||
+          r.ticketNumber.toLowerCase().includes(q) ||
+          r.department.toLowerCase().includes(q)
+        );
+      })
+      .slice(0, 5);
   }, [readers, readerQuery]);
 
-  // Copy search filter
   const searchResultsCopies = useMemo(() => {
     const q = copyQuery.toLowerCase().trim();
     if (!q) return [];
-    return copies.filter((c) => {
-      return (
-        c.inventoryNumber.toLowerCase().includes(q) ||
-        c.bookTitle.toLowerCase().includes(q) ||
-        c.shelfLocation.toLowerCase().includes(q)
-      );
-    }).slice(0, 5);
+    return copies
+      .filter((c) => {
+        return (
+          c.inventoryNumber.toLowerCase().includes(q) ||
+          c.bookTitle.toLowerCase().includes(q) ||
+          c.shelfLocation.toLowerCase().includes(q)
+        );
+      })
+      .slice(0, 5);
   }, [copies, copyQuery]);
 
   const handleDaysChange = (days: number) => {
@@ -278,7 +262,6 @@ function VerilmeContent() {
       return;
     }
 
-    // Validate academic / staff details (Requirements 1 & 2)
     if (readerType === "Tələbə") {
       if (!specialty.trim()) {
         setErrorMessage("Zəhmət olmasa tələbənin İxtisas sahəsini daxil edin.");
@@ -313,12 +296,10 @@ function VerilmeContent() {
         `"${selectedCopy.bookTitle}" (${selectedCopy.inventoryNumber}) kitabı uğurla ${selectedReader.firstName} ${selectedReader.lastName} adlı oxucuya təhvil verildi!`
       );
 
-      // Reset copy selection for next transaction
       setSelectedCopy(null);
       setCopyQuery("");
       setNotes("");
 
-      // Refresh data
       await fetchData();
     } catch (err: any) {
       console.error("Kitab verilərkən xəta:", err);
@@ -330,69 +311,59 @@ function VerilmeContent() {
 
   return (
     <div className="space-y-6 pb-12">
-      {/* 1. Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-slate-200">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-4 border-b border-[#E9E1F1]">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
-              Kitab Verilməsi (İstiqraz)
-            </h1>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-50 border border-indigo-100/80 text-indigo-700 text-xs font-semibold">
-              <ArrowUpRight className="w-3.5 h-3.5 text-indigo-600" />
-              Dövriyyə Qeydiyyatı
-            </span>
-          </div>
-          <p className="text-sm text-slate-500 mt-1">
+          <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#7651B5] block mb-1">
+            E-KİTABXANA • Dövriyyə Qeydiyyatı
+          </span>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#21172D]">
+            Kitab Verilməsi (İstiqraz)
+          </h1>
+          <p className="text-xs sm:text-sm text-[#756B82] mt-1">
             Oxucuya və fiziki nüsxənin inventar nömrəsinə əsasən kitab təhvili
           </p>
         </div>
       </div>
 
-      {/* Success / Error Alerts */}
       {successMessage && (
-        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm flex items-start justify-between gap-3 shadow-2xs animate-in fade-in">
+        <div className="p-4 bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm flex items-start justify-between gap-3">
           <div className="flex items-start gap-2.5">
-            <CheckCircle2 className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
+            <CheckCircle2 className="w-5 h-5 text-emerald-700 flex-shrink-0 mt-0.5" />
             <div>
               <p className="font-bold">Əməliyyat uğurla tamamlandı!</p>
-              <p className="text-xs text-emerald-700 mt-0.5">{successMessage}</p>
+              <p className="text-xs text-emerald-800 mt-0.5">{successMessage}</p>
             </div>
           </div>
-          <button
-            onClick={() => setSuccessMessage(null)}
-            className="text-emerald-600 hover:text-emerald-800 p-1"
-          >
+          <button onClick={() => setSuccessMessage(null)} className="text-emerald-700 p-1">
             <X className="w-4 h-4" />
           </button>
         </div>
       )}
 
       {errorMessage && (
-        <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm flex items-start justify-between gap-3 shadow-2xs animate-in fade-in">
+        <div className="p-4 bg-rose-50 border border-rose-200 text-rose-900 text-xs sm:text-sm flex items-start justify-between gap-3">
           <div className="flex items-start gap-2.5">
-            <AlertTriangle className="w-5 h-5 text-rose-600 flex-shrink-0 mt-0.5" />
+            <AlertTriangle className="w-5 h-5 text-rose-700 flex-shrink-0 mt-0.5" />
             <div>
               <p className="font-bold">Əməliyyat icra olunmadı</p>
-              <p className="text-xs text-rose-700 mt-0.5">{errorMessage}</p>
+              <p className="text-xs text-rose-800 mt-0.5">{errorMessage}</p>
             </div>
           </div>
-          <button
-            onClick={() => setErrorMessage(null)}
-            className="text-rose-600 hover:text-rose-800 p-1"
-          >
+          <button onClick={() => setErrorMessage(null)} className="text-rose-700 p-1">
             <X className="w-4 h-4" />
           </button>
         </div>
       )}
 
-      {/* 2. Two-Column Circulation Grid */}
+      {/* Two-Column Circulation Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* ================= LEFT COLUMN: OXUCU SEÇİMİ ================= */}
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-xs flex flex-col justify-between space-y-5">
+        {/* LEFT: OXUCU SEÇİMİ */}
+        <div className="bg-[#FFFFFF] border border-[#E9E1F1] p-5 sm:p-6 flex flex-col justify-between space-y-5">
           <div className="space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h2 className="text-base font-bold text-slate-800 flex items-center gap-2">
-                <span className="w-6 h-6 rounded-lg bg-indigo-50 text-indigo-700 font-bold flex items-center justify-center text-xs">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E9E1F1]">
+              <h2 className="font-display text-base font-bold text-[#21172D] flex items-center gap-2">
+                <span className="w-6 h-6 bg-[#24123F] text-[#FFFFFF] font-mono font-bold flex items-center justify-center text-xs">
                   1
                 </span>
                 Oxucu Seçimi
@@ -403,7 +374,7 @@ function VerilmeContent() {
                     setSelectedReader(null);
                     setReaderQuery("");
                   }}
-                  className="text-xs text-rose-600 hover:underline font-medium"
+                  className="text-xs text-rose-700 hover:underline font-semibold"
                 >
                   Seçimi dəyiş
                 </button>
@@ -411,29 +382,25 @@ function VerilmeContent() {
             </div>
 
             {!selectedReader ? (
-              /* Reader Search & Results Dropdown */
               <div className="space-y-3">
-                <label className="block text-xs font-semibold text-slate-700">
-                  Oxucunun Adı/Soyadı ilə canlı axtarış:
+                <label className="block text-xs font-semibold text-[#21172D]">
+                  Oxucunun Adı/Soyadı və ya bilet nömrəsi ilə axtarış:
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                    <Search className="w-4 h-4" />
-                  </div>
+                  <Search className="w-4 h-4 text-[#756B82] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     value={readerQuery}
                     onChange={(e) => setReaderQuery(e.target.value)}
-                    placeholder="Məs: Rəşad Qasımov..."
-                    className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white transition-all"
+                    placeholder="Ad, soyad və ya bilet №..."
+                    className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-[#F7F4FC] border border-[#E9E1F1] text-[#21172D] focus:outline-none focus:border-[#7651B5] focus:bg-[#FFFFFF]"
                   />
                 </div>
 
-                {/* Live Search Results List */}
                 {readerQuery && (
-                  <div className="border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-100 bg-white shadow-sm max-h-60 overflow-y-auto">
+                  <div className="border border-[#E9E1F1] divide-y divide-[#E9E1F1] bg-[#FFFFFF] max-h-60 overflow-y-auto">
                     {searchResultsReaders.length === 0 ? (
-                      <div className="p-4 text-center text-xs text-slate-400">
+                      <div className="p-4 text-center text-xs text-[#756B82]">
                         Axtarışa uyğun oxucu tapılmadı.
                       </div>
                     ) : (
@@ -444,17 +411,17 @@ function VerilmeContent() {
                             setSelectedReader(r);
                             setReaderQuery("");
                           }}
-                          className="p-3 hover:bg-indigo-50/60 cursor-pointer transition-colors flex items-center justify-between gap-3 text-xs"
+                          className="p-3 hover:bg-[#F7F4FC] cursor-pointer transition-colors flex items-center justify-between gap-3 text-xs"
                         >
                           <div>
-                            <div className="font-bold text-slate-900">
+                            <div className="font-bold text-[#21172D]">
                               {r.firstName} {r.lastName}
                             </div>
-                            <div className="text-[11px] text-slate-500 mt-0.5">
+                            <div className="text-[11px] text-[#756B82] mt-0.5">
                               {r.department}
                             </div>
                           </div>
-                          <span className="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100">
+                          <span className="text-xs font-bold text-[#59358C] bg-[#F7F4FC] px-2 py-0.5 border border-[#D8C9EF]">
                             {r.category}
                           </span>
                         </div>
@@ -463,32 +430,31 @@ function VerilmeContent() {
                   </div>
                 )}
 
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-[#756B82]">
                   Oxucu qeydiyyatı yoxdursa, əvvəlcə <b>/oxucular</b> bölməsindən yeni oxucu əlavə edin.
                 </p>
               </div>
             ) : (
-              /* Selected Reader Card */
-              <div className="p-4 rounded-xl bg-indigo-50/50 border border-indigo-100 space-y-3 animate-in fade-in text-xs">
+              <div className="p-4 bg-[#F7F4FC] border border-[#D8C9EF] space-y-3 text-xs">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center flex-shrink-0">
+                    <div className="w-10 h-10 bg-[#24123F] text-[#FFFFFF] font-bold flex items-center justify-center flex-shrink-0">
                       {selectedReader.firstName.charAt(0)}{selectedReader.lastName.charAt(0)}
                     </div>
                     <div>
-                      <span className="font-semibold text-indigo-800 block text-[11px]">
+                      <span className="font-semibold text-[#59358C] block text-[11px]">
                         {selectedReader.category}
                       </span>
-                      <h4 className="text-sm font-bold text-slate-900">
+                      <h4 className="text-sm font-bold text-[#21172D]">
                         {selectedReader.firstName} {selectedReader.lastName}
                       </h4>
                     </div>
                   </div>
 
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                    className={`px-2 py-0.5 text-[10px] font-bold ${
                       isReaderPending(selectedReader.status)
-                        ? "bg-amber-50 text-amber-700 border border-amber-200"
+                        ? "bg-amber-50 text-amber-800 border border-amber-200"
                         : isReaderActive(selectedReader.status)
                         ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                         : "bg-rose-50 text-rose-700 border border-rose-200"
@@ -502,11 +468,10 @@ function VerilmeContent() {
                   </span>
                 </div>
 
-                {/* Inline approval prompt if reader status is pending - Requirement 4 */}
                 {isReaderPending(selectedReader.status) && (
-                  <div className="p-3 rounded-xl bg-amber-50 border border-amber-200/90 text-amber-900 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in">
+                  <div className="p-3 bg-amber-50 border border-amber-200 text-amber-900 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="flex items-center gap-2">
-                      <AlertCircle className="w-4 h-4 text-amber-600 flex-shrink-0" />
+                      <AlertCircle className="w-4 h-4 text-amber-700 flex-shrink-0" />
                       <span className="font-semibold text-[11px] sm:text-xs">
                         Bu oxucu hələ təsdiqlənməyib. Təsdiqləyib kitab verilsin?
                       </span>
@@ -514,7 +479,7 @@ function VerilmeContent() {
                     <button
                       type="button"
                       onClick={handleApproveSelectedReader}
-                      className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-95 shadow-xs transition-all whitespace-nowrap"
+                      className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 whitespace-nowrap"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       <span>Təsdiqlə və Davam et</span>
@@ -522,50 +487,47 @@ function VerilmeContent() {
                   </div>
                 )}
 
-                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-indigo-100/60 text-[11px]">
+                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#E9E1F1] text-[11px]">
                   <div>
-                    <span className="text-slate-400 block font-medium">Kateqoriya / Qrup:</span>
-                    <span className="font-semibold text-slate-800">{selectedReader.category} • {selectedReader.department}</span>
+                    <span className="text-[#756B82] block font-medium">Kateqoriya / Qrup:</span>
+                    <span className="font-semibold text-[#21172D]">{selectedReader.category} • {selectedReader.department}</span>
                   </div>
                   <div>
-                    <span className="text-slate-400 block font-medium">Telefon:</span>
-                    <span className="font-semibold text-slate-800">{selectedReader.phone}</span>
+                    <span className="text-[#756B82] block font-medium">Telefon:</span>
+                    <span className="font-semibold text-[#21172D]">{selectedReader.phone}</span>
                   </div>
                 </div>
 
-                {/* Loan Status & Limits */}
-                <div className="pt-2 border-t border-indigo-100/60 flex items-center justify-between text-xs">
-                  <span className="font-medium text-slate-600">Aktiv götürülmüş kitablar:</span>
-                  <span className="font-bold text-indigo-900 bg-white px-2.5 py-0.5 rounded-md border border-indigo-100">
+                <div className="pt-2 border-t border-[#E9E1F1] flex items-center justify-between text-xs">
+                  <span className="font-medium text-[#756B82]">Aktiv götürülmüş kitablar:</span>
+                  <span className="font-bold text-[#24123F] bg-[#FFFFFF] px-2.5 py-0.5 border border-[#D8C9EF]">
                     {readerActiveLoans.length} / {selectedReader.maxBookLimit} limit
                   </span>
                 </div>
 
-                {/* Editable Oxucu Məlumatları (Reader Details) - Requirements 1 & 2 */}
-                <div className="pt-3 border-t border-indigo-200/70 space-y-3 bg-white/90 p-3.5 rounded-xl border border-indigo-100 shadow-2xs">
+                <div className="pt-3 space-y-3 bg-[#FFFFFF] p-3.5 border border-[#E9E1F1]">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                      <GraduationCap className="w-4 h-4 text-indigo-600" />
+                    <span className="text-xs font-bold text-[#21172D] flex items-center gap-1.5">
+                      <GraduationCap className="w-4 h-4 text-[#59358C]" />
                       <span>Oxucu Məlumatları (Tədris / Vəzifə)</span>
                     </span>
-                    <span className="text-[10px] text-indigo-600 font-semibold bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-100">
+                    <span className="text-[10px] text-[#59358C] font-bold bg-[#F7F4FC] px-2 py-0.5 border border-[#D8C9EF]">
                       Yadda saxlanılır
                     </span>
                   </div>
 
-                  {/* Oxucu Statusu / Növü Segmented Selector */}
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                      Oxucu Statusu / Növü <span className="text-rose-500">*</span>
+                    <label className="block text-[11px] font-bold text-[#21172D] uppercase tracking-wider mb-1.5">
+                      Oxucu Statusu / Növü <span className="text-rose-600">*</span>
                     </label>
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"
                         onClick={() => setReaderType("Tələbə")}
-                        className={`flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-bold transition-all ${
+                        className={`flex items-center justify-center gap-2 py-2 px-3 text-xs font-bold border transition-all ${
                           readerType === "Tələbə"
-                            ? "bg-indigo-600 text-white shadow-xs ring-2 ring-indigo-500/20"
-                            : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                            ? "bg-[#24123F] text-[#FFFFFF] border-[#24123F]"
+                            : "bg-[#F7F4FC] text-[#756B82] border-[#E9E1F1]"
                         }`}
                       >
                         <GraduationCap className="w-3.5 h-3.5" />
@@ -575,10 +537,10 @@ function VerilmeContent() {
                       <button
                         type="button"
                         onClick={() => setReaderType("Müəllim")}
-                        className={`flex items-center justify-center gap-2 py-2 px-3 rounded-xl text-xs font-bold transition-all ${
+                        className={`flex items-center justify-center gap-2 py-2 px-3 text-xs font-bold border transition-all ${
                           readerType === "Müəllim"
-                            ? "bg-indigo-600 text-white shadow-xs ring-2 ring-indigo-500/20"
-                            : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                            ? "bg-[#24123F] text-[#FFFFFF] border-[#24123F]"
+                            : "bg-[#F7F4FC] text-[#756B82] border-[#E9E1F1]"
                         }`}
                       >
                         <Briefcase className="w-3.5 h-3.5" />
@@ -587,13 +549,11 @@ function VerilmeContent() {
                     </div>
                   </div>
 
-                  {/* Conditional inputs based on selection */}
                   {readerType === "Tələbə" ? (
-                    <div className="space-y-2.5 animate-in fade-in duration-200">
-                      {/* İxtisas text input */}
+                    <div className="space-y-2.5">
                       <div>
-                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                          İxtisas <span className="text-rose-500">*</span>
+                        <label className="block text-[11px] font-semibold text-[#21172D] mb-1">
+                          İxtisas <span className="text-rose-600">*</span>
                         </label>
                         <input
                           type="text"
@@ -601,19 +561,18 @@ function VerilmeContent() {
                           placeholder="Məs: Kompüter sistemlərində proqramlaşdırma"
                           value={specialty}
                           onChange={(e) => setSpecialty(e.target.value)}
-                          className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white transition-all text-slate-800"
+                          className="w-full px-3 py-2 text-xs bg-[#F7F4FC] border border-[#E9E1F1] focus:outline-none focus:border-[#7651B5] focus:bg-[#FFFFFF] text-[#21172D]"
                         />
                       </div>
 
-                      {/* Kurs selector */}
                       <div>
-                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                          Kurs <span className="text-rose-500">*</span>
+                        <label className="block text-[11px] font-semibold text-[#21172D] mb-1">
+                          Kurs <span className="text-rose-600">*</span>
                         </label>
                         <select
                           value={courseYear}
                           onChange={(e) => setCourseYear(e.target.value)}
-                          className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white transition-all text-slate-800"
+                          className="w-full px-3 py-2 text-xs bg-[#F7F4FC] border border-[#E9E1F1] focus:outline-none focus:border-[#7651B5] focus:bg-[#FFFFFF] text-[#21172D]"
                         >
                           <option value="1-ci kurs">1-ci kurs</option>
                           <option value="2-ci kurs">2-ci kurs</option>
@@ -623,35 +582,31 @@ function VerilmeContent() {
                       </div>
                     </div>
                   ) : (
-                    <div className="space-y-2.5 animate-in fade-in duration-200">
-                      {/* Vəzifə / Fənn keyboard input */}
-                      <div>
-                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                          Vəzifə / Fənn <span className="text-rose-500">*</span>
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          placeholder="Məs: İxtisas fənn müəllimi və ya Direktor müavini"
-                          value={position}
-                          onChange={(e) => setPosition(e.target.value)}
-                          className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white transition-all text-slate-800"
-                        />
-                      </div>
+                    <div>
+                      <label className="block text-[11px] font-semibold text-[#21172D] mb-1">
+                        Vəzifə / Fənn <span className="text-rose-600">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="Məs: İxtisas fənn müəllimi"
+                        value={position}
+                        onChange={(e) => setPosition(e.target.value)}
+                        className="w-full px-3 py-2 text-xs bg-[#F7F4FC] border border-[#E9E1F1] focus:outline-none focus:border-[#7651B5] focus:bg-[#FFFFFF] text-[#21172D]"
+                      />
                     </div>
                   )}
                 </div>
 
-                {/* Warnings */}
                 {hasOverdueLoan && (
-                  <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 flex items-center gap-2 text-[11px]">
+                  <div className="p-2.5 bg-rose-50 border border-rose-200 text-rose-700 flex items-center gap-2 text-[11px]">
                     <AlertTriangle className="w-4 h-4 flex-shrink-0" />
                     <span>Xəbərdarlıq: Bu oxucunun qaytarma müddəti ötən kitabı var!</span>
                   </div>
                 )}
 
                 {hasReachedLimit && (
-                  <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 flex items-center gap-2 text-[11px]">
+                  <div className="p-2.5 bg-amber-50 border border-amber-200 text-amber-800 flex items-center gap-2 text-[11px]">
                     <AlertTriangle className="w-4 h-4 flex-shrink-0" />
                     <span>Oxucu maksimal kitab limitinə çatıb. Yeni kitab verilə bilməz.</span>
                   </div>
@@ -660,17 +615,17 @@ function VerilmeContent() {
             )}
           </div>
 
-          <div className="text-[11px] text-slate-400 pt-3 border-t border-slate-100">
+          <div className="text-[11px] text-[#756B82] pt-3 border-t border-[#E9E1F1]">
             Adım 1: Kitab götürəcək oxucunu təyin edin.
           </div>
         </div>
 
-        {/* ================= RIGHT COLUMN: NÜSXƏ SEÇİMİ & TƏSDİQ ================= */}
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-xs flex flex-col justify-between space-y-5">
+        {/* RIGHT: NÜSXƏ SEÇİMİ & TƏSDİQ */}
+        <div className="bg-[#FFFFFF] border border-[#E9E1F1] p-5 sm:p-6 flex flex-col justify-between space-y-5">
           <form onSubmit={handleIssueSubmit} className="space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h2 className="text-base font-bold text-slate-800 flex items-center gap-2">
-                <span className="w-6 h-6 rounded-lg bg-indigo-50 text-indigo-700 font-bold flex items-center justify-center text-xs">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E9E1F1]">
+              <h2 className="font-display text-base font-bold text-[#21172D] flex items-center gap-2">
+                <span className="w-6 h-6 bg-[#59358C] text-[#FFFFFF] font-mono font-bold flex items-center justify-center text-xs">
                   2
                 </span>
                 Nüsxə Seçimi və Qeydiyyat
@@ -682,7 +637,7 @@ function VerilmeContent() {
                     setSelectedCopy(null);
                     setCopyQuery("");
                   }}
-                  className="text-xs text-rose-600 hover:underline font-medium"
+                  className="text-xs text-rose-700 hover:underline font-semibold"
                 >
                   Seçimi dəyiş
                 </button>
@@ -690,29 +645,25 @@ function VerilmeContent() {
             </div>
 
             {!selectedCopy ? (
-              /* Copy Search & Results Dropdown */
               <div className="space-y-3">
-                <label className="block text-xs font-semibold text-slate-700">
+                <label className="block text-xs font-semibold text-[#21172D]">
                   İnventar nömrəsi və ya Kitab adı ilə axtarış:
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                    <Search className="w-4 h-4" />
-                  </div>
+                  <Search className="w-4 h-4 text-[#756B82] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     type="text"
                     value={copyQuery}
                     onChange={(e) => setCopyQuery(e.target.value)}
                     placeholder="Məs: INV-1001..."
-                    className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white transition-all font-mono"
+                    className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-[#F7F4FC] border border-[#E9E1F1] text-[#21172D] focus:outline-none focus:border-[#7651B5] focus:bg-[#FFFFFF] font-mono"
                   />
                 </div>
 
-                {/* Live Search Results List */}
                 {copyQuery && (
-                  <div className="border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-100 bg-white shadow-sm max-h-60 overflow-y-auto">
+                  <div className="border border-[#E9E1F1] divide-y divide-[#E9E1F1] bg-[#FFFFFF] max-h-60 overflow-y-auto">
                     {searchResultsCopies.length === 0 ? (
-                      <div className="p-4 text-center text-xs text-slate-400">
+                      <div className="p-4 text-center text-xs text-[#756B82]">
                         Axtarışa uyğun nüsxə tapılmadı.
                       </div>
                     ) : (
@@ -725,23 +676,24 @@ function VerilmeContent() {
                               setSelectedCopy(c);
                               setCopyQuery("");
                             }}
-                            className={`p-3 cursor-pointer transition-colors flex items-center justify-between gap-3 text-xs ${isAvailable ? "hover:bg-indigo-50/60" : "bg-slate-50/80 opacity-60 cursor-not-allowed"
-                              }`}
+                            className={`p-3 cursor-pointer transition-colors flex items-center justify-between gap-3 text-xs ${
+                              isAvailable ? "hover:bg-[#F7F4FC]" : "bg-[#F7F4FC]/60 opacity-60 cursor-not-allowed"
+                            }`}
                           >
                             <div>
-                              <div className="font-bold text-slate-900">{c.bookTitle}</div>
-                              <div className="text-[11px] text-slate-500 flex items-center gap-1.5 mt-0.5">
-                                <MapPin className="w-3 h-3 text-indigo-500" />
+                              <div className="font-bold text-[#21172D]">{c.bookTitle}</div>
+                              <div className="text-[11px] text-[#756B82] flex items-center gap-1.5 mt-0.5">
+                                <MapPin className="w-3 h-3 text-[#7651B5]" />
                                 <span>{c.shelfLocation}</span>
                                 <span>•</span>
                                 <span>Vəziyyət: {c.condition}</span>
                               </div>
                             </div>
                             <div className="text-right flex-shrink-0">
-                              <span className="font-mono text-xs font-bold text-indigo-900 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100 block">
+                              <span className="font-mono text-xs font-bold text-[#24123F] bg-[#F7F4FC] px-2 py-0.5 border border-[#D8C9EF] block">
                                 {c.inventoryNumber}
                               </span>
-                              <span className={`text-[10px] font-semibold mt-0.5 block ${isAvailable ? "text-emerald-600" : "text-rose-600"}`}>
+                              <span className={`text-[10px] font-bold mt-0.5 block ${isAvailable ? "text-emerald-700" : "text-rose-700"}`}>
                                 {c.status}
                               </span>
                             </div>
@@ -753,62 +705,60 @@ function VerilmeContent() {
                 )}
               </div>
             ) : (
-              /* Selected Copy Card */
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3 animate-in fade-in text-xs">
+              <div className="p-4 bg-[#F7F4FC] border border-[#D8C9EF] space-y-3 text-xs">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <span className="font-mono font-bold text-indigo-900 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100 text-[11px]">
+                    <span className="font-mono font-bold text-[#24123F] bg-[#FFFFFF] px-2 py-0.5 border border-[#D8C9EF] text-[11px]">
                       {selectedCopy.inventoryNumber}
                     </span>
-                    <h4 className="text-sm font-bold text-slate-900 mt-1">
+                    <h4 className="text-sm font-bold text-[#21172D] mt-1.5">
                       {selectedCopy.bookTitle}
                     </h4>
-                    <p className="text-[11px] text-slate-500">{selectedCopy.bookAuthor}</p>
+                    <p className="text-[11px] text-[#756B82]">{selectedCopy.bookAuthor}</p>
                   </div>
 
                   <span
-                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${selectedCopy.status === "Fondda"
+                    className={`px-2.5 py-0.5 text-[10px] font-bold ${
+                      selectedCopy.status === "Fondda"
                         ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                         : "bg-rose-50 text-rose-700 border border-rose-200"
-                      }`}
+                    }`}
                   >
                     {selectedCopy.status}
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200/60 text-[11px]">
-                  <div className="flex items-center gap-1.5 text-slate-700">
-                    <MapPin className="w-3.5 h-3.5 text-indigo-600" />
+                <div className="grid grid-cols-2 gap-2 pt-2 border-t border-[#E9E1F1] text-[11px]">
+                  <div className="flex items-center gap-1.5 text-[#21172D]">
+                    <MapPin className="w-3.5 h-3.5 text-[#7651B5]" />
                     <span>{selectedCopy.shelfLocation}</span>
                   </div>
-                  <div className="text-right text-slate-600">
-                    Fiziki vəziyyəti: <strong className="text-slate-800">{selectedCopy.condition}</strong>
+                  <div className="text-right text-[#756B82]">
+                    Fiziki vəziyyəti: <strong className="text-[#21172D]">{selectedCopy.condition}</strong>
                   </div>
                 </div>
               </div>
             )}
 
-            {/* ================= VERİLMƏ MÜDDƏTİ (FLEXIBLE LOAN DURATION) - Requirement 2 ================= */}
-            <div className="space-y-3 pt-3 border-t border-slate-100 text-xs">
+            <div className="space-y-3 pt-3 border-t border-[#E9E1F1] text-xs">
               <div className="flex items-center justify-between">
-                <label className="font-bold text-slate-800 flex items-center gap-1.5">
-                  <Calendar className="w-4 h-4 text-indigo-600" />
+                <label className="font-bold text-[#21172D] flex items-center gap-1.5">
+                  <Calendar className="w-4 h-4 text-[#59358C]" />
                   <span>Verilmə Müddəti</span>
                 </label>
-                <span className="text-[10px] text-slate-400 font-medium">
+                <span className="text-[10px] text-[#756B82] font-medium">
                   Kitabxanaçı tərəfindən tənzimlənən
                 </span>
               </div>
 
-              {/* Mode Selector Tabs (4 options) */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 bg-slate-100/80 rounded-xl border border-slate-200/60">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 bg-[#F7F4FC] border border-[#E9E1F1]">
                 <button
                   type="button"
                   onClick={() => handleModeChange("days")}
-                  className={`py-1.5 px-2 rounded-lg font-semibold text-[11px] transition-all ${
+                  className={`py-1.5 px-2 font-semibold text-[11px] transition-colors ${
                     durationMode === "days"
-                      ? "bg-white text-indigo-700 shadow-2xs font-bold"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? "bg-[#24123F] text-[#FFFFFF] font-bold"
+                      : "text-[#756B82] hover:text-[#21172D]"
                   }`}
                 >
                   Gün sayı ilə
@@ -816,10 +766,10 @@ function VerilmeContent() {
                 <button
                   type="button"
                   onClick={() => handleModeChange("months")}
-                  className={`py-1.5 px-2 rounded-lg font-semibold text-[11px] transition-all ${
+                  className={`py-1.5 px-2 font-semibold text-[11px] transition-colors ${
                     durationMode === "months"
-                      ? "bg-white text-indigo-700 shadow-2xs font-bold"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? "bg-[#24123F] text-[#FFFFFF] font-bold"
+                      : "text-[#756B82] hover:text-[#21172D]"
                   }`}
                 >
                   Ay sayı ilə
@@ -827,10 +777,10 @@ function VerilmeContent() {
                 <button
                   type="button"
                   onClick={() => handleModeChange("academic_year")}
-                  className={`py-1.5 px-2 rounded-lg font-semibold text-[11px] transition-all ${
+                  className={`py-1.5 px-2 font-semibold text-[11px] transition-colors ${
                     durationMode === "academic_year"
-                      ? "bg-white text-indigo-700 shadow-2xs font-bold"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? "bg-[#24123F] text-[#FFFFFF] font-bold"
+                      : "text-[#756B82] hover:text-[#21172D]"
                   }`}
                 >
                   Tədris ili sonu
@@ -838,23 +788,22 @@ function VerilmeContent() {
                 <button
                   type="button"
                   onClick={() => handleModeChange("custom")}
-                  className={`py-1.5 px-2 rounded-lg font-semibold text-[11px] transition-all ${
+                  className={`py-1.5 px-2 font-semibold text-[11px] transition-colors ${
                     durationMode === "custom"
-                      ? "bg-white text-indigo-700 shadow-2xs font-bold"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? "bg-[#24123F] text-[#FFFFFF] font-bold"
+                      : "text-[#756B82] hover:text-[#21172D]"
                   }`}
                 >
                   Konkret tarix
                 </button>
               </div>
 
-              {/* Dynamic Mode Controls */}
               {durationMode === "days" && (
-                <div className="p-3 bg-slate-50/80 rounded-xl border border-slate-200/70 space-y-2 animate-in fade-in duration-150">
+                <div className="p-3 bg-[#F7F4FC] border border-[#E9E1F1] space-y-2">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <label className="text-[11px] font-semibold text-slate-700 whitespace-nowrap">
-                        Gün sayı daxil edin:
+                      <label className="text-[11px] font-semibold text-[#21172D] whitespace-nowrap">
+                        Gün sayı:
                       </label>
                       <input
                         type="number"
@@ -862,22 +811,21 @@ function VerilmeContent() {
                         max="365"
                         value={durationDays}
                         onChange={(e) => handleDaysChange(Number(e.target.value))}
-                        className="w-20 px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 font-bold text-slate-800 text-center"
+                        className="w-20 px-2.5 py-1.5 text-xs bg-[#FFFFFF] border border-[#E9E1F1] focus:outline-none focus:border-[#7651B5] font-bold text-[#21172D] text-center"
                       />
-                      <span className="text-slate-500 font-medium text-[11px]">gün</span>
+                      <span className="text-[#756B82] font-medium text-[11px]">gün</span>
                     </div>
 
-                    {/* Quick day presets */}
                     <div className="flex items-center gap-1">
                       {[7, 14, 20, 30].map((d) => (
                         <button
                           key={d}
                           type="button"
                           onClick={() => handleDaysChange(d)}
-                          className={`px-2 py-1 rounded-lg text-[10px] font-semibold border transition-all ${
+                          className={`px-2 py-1 text-[10px] font-semibold border transition-all ${
                             durationDays === d
-                              ? "bg-indigo-600 text-white border-indigo-600 shadow-2xs"
-                              : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100"
+                              ? "bg-[#59358C] text-[#FFFFFF] border-[#59358C]"
+                              : "bg-[#FFFFFF] text-[#756B82] border-[#E9E1F1]"
                           }`}
                         >
                           {d} gün
@@ -889,11 +837,11 @@ function VerilmeContent() {
               )}
 
               {durationMode === "months" && (
-                <div className="p-3 bg-slate-50/80 rounded-xl border border-slate-200/70 space-y-2 animate-in fade-in duration-150">
+                <div className="p-3 bg-[#F7F4FC] border border-[#E9E1F1] space-y-2">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <label className="text-[11px] font-semibold text-slate-700 whitespace-nowrap">
-                        Ay sayı daxil edin:
+                      <label className="text-[11px] font-semibold text-[#21172D] whitespace-nowrap">
+                        Ay sayı:
                       </label>
                       <input
                         type="number"
@@ -901,22 +849,21 @@ function VerilmeContent() {
                         max="24"
                         value={durationMonths}
                         onChange={(e) => handleMonthsChange(Number(e.target.value))}
-                        className="w-20 px-2.5 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 font-bold text-slate-800 text-center"
+                        className="w-20 px-2.5 py-1.5 text-xs bg-[#FFFFFF] border border-[#E9E1F1] focus:outline-none focus:border-[#7651B5] font-bold text-[#21172D] text-center"
                       />
-                      <span className="text-slate-500 font-medium text-[11px]">ay</span>
+                      <span className="text-[#756B82] font-medium text-[11px]">ay</span>
                     </div>
 
-                    {/* Quick month presets */}
                     <div className="flex items-center gap-1">
                       {[1, 2, 3, 6].map((m) => (
                         <button
                           key={m}
                           type="button"
                           onClick={() => handleMonthsChange(m)}
-                          className={`px-2 py-1 rounded-lg text-[10px] font-semibold border transition-all ${
+                          className={`px-2 py-1 text-[10px] font-semibold border transition-all ${
                             durationMonths === m
-                              ? "bg-indigo-600 text-white border-indigo-600 shadow-2xs"
-                              : "bg-white text-slate-600 border-slate-200 hover:bg-slate-100"
+                              ? "bg-[#59358C] text-[#FFFFFF] border-[#59358C]"
+                              : "bg-[#FFFFFF] text-[#756B82] border-[#E9E1F1]"
                           }`}
                         >
                           {m} ay
@@ -928,21 +875,21 @@ function VerilmeContent() {
               )}
 
               {durationMode === "academic_year" && (
-                <div className="p-3 bg-amber-50/70 rounded-xl border border-amber-200/80 space-y-2.5 animate-in fade-in duration-150">
+                <div className="p-3 bg-amber-50 border border-amber-200 space-y-2.5">
                   <div className="flex items-center justify-between">
                     <div>
                       <span className="font-bold text-amber-950 block text-[11px]">
                         Tədris ilinin yekun tarixi: 30 İyun {getAcademicYearTargetYear()}
                       </span>
-                      <span className="text-[10px] text-amber-700">
-                        Bütün tədris ili boyunca dərsliklərin verilməsi üçün nəzərdə tutulub
+                      <span className="text-[10px] text-amber-800">
+                        Bütün tədris ili boyunca dərsliklərin verilməsi üçün
                       </span>
                     </div>
-                    <span className="font-mono text-xs font-bold text-amber-900 bg-white px-2 py-1 rounded-lg border border-amber-200 shadow-2xs">
+                    <span className="font-mono text-xs font-bold text-amber-900 bg-white px-2 py-1 border border-amber-200">
                       30.06.{getAcademicYearTargetYear()}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 pt-1 border-t border-amber-200/60">
+                  <div className="flex items-center gap-2 pt-1 border-t border-amber-200">
                     <label className="text-[10px] font-medium text-amber-900 whitespace-nowrap">
                       Tarixi dəyişmək istəsəniz:
                     </label>
@@ -950,15 +897,15 @@ function VerilmeContent() {
                       type="date"
                       value={customDueDate}
                       onChange={(e) => setCustomDueDate(e.target.value)}
-                      className="w-full px-2.5 py-1 text-xs bg-white border border-amber-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500/20 font-mono text-slate-800"
+                      className="w-full px-2.5 py-1 text-xs bg-white border border-amber-200 font-mono text-[#21172D]"
                     />
                   </div>
                 </div>
               )}
 
               {durationMode === "custom" && (
-                <div className="p-3 bg-slate-50/80 rounded-xl border border-slate-200/70 space-y-2 animate-in fade-in duration-150">
-                  <label className="block text-[11px] font-semibold text-slate-700">
+                <div className="p-3 bg-[#F7F4FC] border border-[#E9E1F1] space-y-2">
+                  <label className="block text-[11px] font-semibold text-[#21172D]">
                     Konkret son qaytarılma tarixini seçin:
                   </label>
                   <input
@@ -967,33 +914,32 @@ function VerilmeContent() {
                     min={new Date().toISOString().split("T")[0]}
                     value={customDueDate}
                     onChange={(e) => setCustomDueDate(e.target.value)}
-                    className="w-full px-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all font-mono text-slate-800"
+                    className="w-full px-3 py-2 text-xs bg-[#FFFFFF] border border-[#E9E1F1] focus:outline-none focus:border-[#7651B5] font-mono text-[#21172D]"
                   />
                 </div>
               )}
 
-              {/* Live Preview Badge - Requirement 2 */}
-              <div className="p-3 rounded-xl bg-indigo-50/80 border border-indigo-200/80 flex items-center justify-between gap-3 text-xs">
+              <div className="p-3 bg-[#F7F4FC] border border-[#D8C9EF] flex items-center justify-between gap-3 text-xs">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center flex-shrink-0 shadow-2xs">
+                  <div className="w-7 h-7 bg-[#24123F] text-[#FFFFFF] flex items-center justify-center flex-shrink-0">
                     <Calendar className="w-3.5 h-3.5" />
                   </div>
                   <div className="min-w-0">
-                    <span className="text-[10px] text-indigo-500 font-bold uppercase tracking-wider block">
+                    <span className="text-[10px] text-[#59358C] font-bold uppercase tracking-wider block">
                       Təyin olunmuş qaytarılma
                     </span>
-                    <span className="font-bold text-indigo-950 text-xs truncate block">
-                      Qaytarılma tarixi: {formatDueDatePreview(customDueDate)}
+                    <span className="font-bold text-[#21172D] text-xs truncate block">
+                      {formatDueDatePreview(customDueDate)}
                     </span>
                   </div>
                 </div>
-                <span className="font-mono text-xs font-bold text-indigo-700 bg-white px-2.5 py-1 rounded-lg border border-indigo-100 shadow-2xs whitespace-nowrap">
+                <span className="font-mono text-xs font-bold text-[#59358C] bg-[#FFFFFF] px-2.5 py-1 border border-[#D8C9EF] whitespace-nowrap">
                   {customDueDate}
                 </span>
               </div>
 
               <div>
-                <label className="block text-[11px] text-slate-500 mb-1">
+                <label className="block text-[11px] text-[#756B82] mb-1">
                   Xüsusi qeyd (İstəyə görə):
                 </label>
                 <input
@@ -1001,12 +947,11 @@ function VerilmeContent() {
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Məs: Kurs işi və ya tədris semestri üçün verilib..."
-                  className="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white transition-all"
+                  className="w-full px-3 py-2 text-xs bg-[#F7F4FC] border border-[#E9E1F1] focus:outline-none focus:border-[#7651B5] focus:bg-[#FFFFFF]"
                 />
               </div>
             </div>
 
-            {/* Submit Action Button */}
             <div className="pt-3">
               <button
                 type="submit"
@@ -1017,7 +962,7 @@ function VerilmeContent() {
                   hasReachedLimit ||
                   isSubmitting
                 }
-                className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-xs sm:text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed shadow-sm transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 text-xs sm:text-sm font-bold text-[#FFFFFF] bg-[#59358C] hover:bg-[#38205C] disabled:bg-[#E9E1F1] disabled:text-[#756B82] disabled:cursor-not-allowed transition-colors"
               >
                 <ArrowUpRight className="w-4 h-4" />
                 <span>{isSubmitting ? "Təsdiqlənir..." : "Verilməni Təsdiq Et"}</span>
@@ -1025,31 +970,31 @@ function VerilmeContent() {
             </div>
           </form>
 
-          <div className="text-[11px] text-slate-400 pt-3 border-t border-slate-100">
+          <div className="text-[11px] text-[#756B82] pt-3 border-t border-[#E9E1F1]">
             Adım 2: Fiziki nüsxəni seçin və müddəti təsdiq edin.
           </div>
         </div>
       </div>
 
-      {/* ================= ACTIVE CIRCULATIONS (AKTİV DÖVRİYYƏ) ================= */}
-      <div className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+      {/* Active Circulation Table */}
+      <div className="bg-[#FFFFFF] border border-[#E9E1F1] p-5 sm:p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E9E1F1]">
           <div>
-            <h2 className="text-base font-bold text-slate-800 flex items-center gap-2">
-              <Clock className="w-5 h-5 text-indigo-600" />
+            <h2 className="font-display text-base font-bold text-[#21172D] flex items-center gap-2">
+              <Clock className="w-4 h-4 text-[#59358C]" />
               <span>Aktiv Dövriyyə (Hal-hazırda Oxucularda Olan Kitablar)</span>
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-[#756B82] mt-0.5">
               Fonddan oxuculara verilmiş aktiv nüsxələr və qeydə alınmış təhsil/vəzifə məlumatları
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-100">
+            <span className="text-xs font-bold px-2.5 py-1 bg-[#F7F4FC] text-[#59358C] border border-[#D8C9EF]">
               {activeLoansList.length} aktiv nüsxə
             </span>
             <Link
               href="/qaytarilma"
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-indigo-600 hover:bg-slate-50 border border-slate-200 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold text-[#24123F] hover:bg-[#F7F4FC] border border-[#E9E1F1] transition-colors"
             >
               <span>Qaytarılma Paneli</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
@@ -1058,71 +1003,68 @@ function VerilmeContent() {
         </div>
 
         {activeLoansList.length === 0 ? (
-          <div className="py-8 text-center text-slate-400 text-xs">
+          <div className="py-8 text-center text-[#756B82] text-xs">
             Hal-hazırda fonddan heç bir aktiv verilmiş kitab yoxdur.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-slate-200 text-slate-400 uppercase text-[10px] font-bold tracking-wider">
+                <tr className="border-b border-[#E9E1F1] text-[#756B82] uppercase text-[10px] font-bold tracking-wider bg-[#F7F4FC]">
                   <th className="py-2.5 px-3">İnventar / Kitab</th>
-                  <th className="py-2.5 px-3">Oxucu və Status (Tədris/Vəzifə)</th>
+                  <th className="py-2.5 px-3">Oxucu və Status</th>
                   <th className="py-2.5 px-3">Verilmə Tarixi</th>
                   <th className="py-2.5 px-3">Son Qaytarma</th>
                   <th className="py-2.5 px-3 text-center">Vəziyyət</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#E9E1F1]">
                 {activeLoansList.map((loan) => {
                   const today = new Date().toISOString().split("T")[0];
                   const isOverdue = loan.dueDate < today;
                   return (
-                    <tr key={loan.id} className="hover:bg-slate-50/80 transition-colors">
+                    <tr key={loan.id} className="hover:bg-[#F7F4FC]/60 transition-colors">
                       <td className="py-3 px-3">
-                        <span className="font-mono text-[11px] font-bold text-indigo-700 block">
+                        <span className="font-mono text-[11px] font-bold text-[#59358C] block">
                           {loan.inventoryNumber}
                         </span>
-                        <span className="font-bold text-slate-900 block truncate max-w-[200px]">
+                        <span className="font-bold text-[#21172D] block truncate max-w-[200px]">
                           {loan.bookTitle}
                         </span>
-                        <span className="text-[11px] text-slate-500 block truncate max-w-[200px]">
+                        <span className="text-[11px] text-[#756B82] block truncate max-w-[200px]">
                           {loan.bookAuthor}
                         </span>
                       </td>
 
                       <td className="py-3 px-3">
-                        <div className="font-semibold text-slate-800">
-                          {loan.readerName}
-                        </div>
-                        <div className="text-[11px] text-indigo-600 font-medium truncate max-w-[240px]">
-                          {loan.readerTypeSnapshot || (
-                            loan.readerCategory === "Müəllim" || (loan as any).readerRole === "teacher"
+                        <div className="font-semibold text-[#21172D]">{loan.readerName}</div>
+                        <div className="text-[11px] text-[#59358C] font-medium truncate max-w-[240px]">
+                          {loan.readerTypeSnapshot ||
+                            (loan.readerCategory === "Müəllim" || (loan as any).readerRole === "teacher"
                               ? `Müəllim${loan.position ? ` • ${loan.position}` : ""}`
-                              : `Tələbə${loan.specialty ? ` • ${loan.specialty}` : ""}${loan.courseYear ? ` (${loan.courseYear})` : ""}`
-                          )}
+                              : `Tələbə${loan.specialty ? ` • ${loan.specialty}` : ""}${loan.courseYear ? ` (${loan.courseYear})` : ""}`)}
                         </div>
                       </td>
 
-                      <td className="py-3 px-3 text-slate-600 font-mono text-[11px]">
+                      <td className="py-3 px-3 text-[#756B82] font-mono text-[11px]">
                         {loan.issueDate}
                       </td>
 
                       <td className="py-3 px-3 font-mono text-[11px]">
-                        <span className={isOverdue ? "text-rose-600 font-bold" : "text-slate-700"}>
+                        <span className={isOverdue ? "text-rose-700 font-bold" : "text-[#21172D]"}>
                           {loan.dueDate}
                         </span>
                       </td>
 
                       <td className="py-3 px-3 text-center">
                         {isOverdue ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                            <AlertTriangle className="w-3 h-3 text-rose-600" />
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                            <AlertTriangle className="w-3 h-3" />
                             Gecikir
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
-                            <Clock className="w-3 h-3 text-emerald-500" />
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <Clock className="w-3 h-3" />
                             Vaxtındadır
                           </span>
                         )}
@@ -1145,8 +1087,8 @@ export default function VerilmePage() {
       fallback={
         <div className="p-8 flex items-center justify-center min-h-[400px]">
           <div className="flex flex-col items-center gap-3">
-            <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
-            <p className="text-sm font-medium text-slate-500">Yüklənir...</p>
+            <div className="w-8 h-8 border-2 border-[#7651B5] border-t-transparent rounded-full animate-spin" />
+            <p className="text-sm font-medium text-[#756B82]">E-KİTABXANA yüklənir...</p>
           </div>
         </div>
       }

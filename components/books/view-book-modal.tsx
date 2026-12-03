@@ -41,32 +41,29 @@ export function ViewBookModal({ isOpen, onClose, book, onEdit }: ViewBookModalPr
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-      {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-950/60 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-[#24123F]/75 backdrop-blur-xs transition-opacity"
         onClick={onClose}
       />
 
-      {/* Modal Dialog */}
-      <div className="relative w-full max-w-2xl bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden z-10 animate-in fade-in zoom-in-95 duration-200 my-8 max-h-[90vh] flex flex-col">
-        {/* Header */}
-        <div className="px-6 py-4 bg-slate-900 text-white flex items-center justify-between flex-shrink-0">
+      <div className="relative w-full max-w-2xl bg-[#FFFFFF] border border-[#E9E1F1] shadow-2xl overflow-hidden z-10 animate-soft-scale my-8 max-h-[90vh] flex flex-col">
+        <div className="px-6 py-4 bg-[#24123F] text-[#FFFFFF] flex items-center justify-between flex-shrink-0 border-b border-[#38205C]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-sm flex-shrink-0">
+            <div className="w-10 h-10 bg-[#59358C] border border-[#A88BD7]/40 flex items-center justify-center text-[#FFFFFF] flex-shrink-0">
               <BookOpen className="w-5 h-5" />
             </div>
             <div>
-              <span className="text-[10px] uppercase font-bold tracking-wider text-indigo-400 bg-indigo-950/60 px-2 py-0.5 rounded border border-indigo-800/40">
+              <span className="text-[10px] uppercase font-bold tracking-[0.14em] text-[#D8C9EF]">
                 Biblioqrafik Kart
               </span>
-              <h3 className="text-base font-bold text-white truncate max-w-md mt-0.5">
+              <h3 className="font-display text-base font-bold text-[#FFFFFF] truncate max-w-md mt-0.5">
                 {book.title}
               </h3>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+            className="p-1.5 text-[#D8C9EF] hover:text-[#FFFFFF] hover:bg-[#38205C] transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
